@@ -98,7 +98,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
                 android:gravity="center"
-                android:text="Jorge López Araya"
+                android:text="Usuario"
                 android:textColor="@color/ph_texto"
                 android:textSize="20sp"
                 android:textStyle="bold" />
@@ -109,7 +109,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="24dp"
                 android:gravity="center"
-                android:text="Cuidador"
+                android:text="Vigila la casa (familiar)"
                 android:textColor="@color/ph_texto_secundario"
                 android:textSize="14sp" />
 
@@ -353,6 +353,122 @@
 
                     <ImageView
                         android:id="@+id/imgFlechaEstadoCuenta"
+                        android:layout_width="24dp"
+                        android:layout_height="24dp"
+                        android:contentDescription="Flecha" app:srcCompat="@mipmap/ic_flecha" />
+                </LinearLayout>
+            </androidx.cardview.widget.CardView>
+
+            <androidx.cardview.widget.CardView
+                android:id="@+id/cardActivador"
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:layout_marginBottom="8dp"
+                app:cardBackgroundColor="@color/ph_superficie"
+                app:cardCornerRadius="12dp"
+                app:cardElevation="0dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingStart="16dp"
+                    android:paddingEnd="16dp">
+
+                    <ImageView
+                        android:id="@+id/imgActivador"
+                        android:layout_width="24dp"
+                        android:layout_height="24dp"
+                        android:contentDescription="Icono del panel de control" app:srcCompat="@mipmap/ic_nodo_central" />
+
+                    <TextView
+                        android:id="@+id/tvActivador"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="16dp"
+                        android:layout_weight="1"
+                        android:text="Panel de control del hogar"
+                        android:textColor="@color/ph_texto"
+                        android:textSize="16sp" />
+
+                    <ImageView
+                        android:id="@+id/imgFlechaActivador"
+                        android:layout_width="24dp"
+                        android:layout_height="24dp"
+                        android:contentDescription="Flecha" app:srcCompat="@mipmap/ic_flecha" />
+                </LinearLayout>
+            </androidx.cardview.widget.CardView>
+
+            <androidx.cardview.widget.CardView
+                android:id="@+id/cardGuiaInicio"
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:layout_marginBottom="8dp"
+                app:cardBackgroundColor="@color/ph_superficie"
+                app:cardCornerRadius="12dp"
+                app:cardElevation="0dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingStart="16dp"
+                    android:paddingEnd="16dp">
+
+                    <ImageView
+                        android:id="@+id/imgGuiaInicio"
+                        android:layout_width="24dp"
+                        android:layout_height="24dp"
+                        android:contentDescription="Icono guía" app:srcCompat="@mipmap/ic_nodo_central" />
+
+                    <TextView
+                        android:id="@+id/tvGuiaInicio"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="16dp"
+                        android:layout_weight="1"
+                        android:text="Cómo empezar"
+                        android:textColor="@color/ph_texto"
+                        android:textSize="16sp" />
+
+                    <ImageView
+                        android:id="@+id/imgFlechaGuiaInicio"
+                        android:layout_width="24dp"
+                        android:layout_height="24dp"
+                        android:contentDescription="Flecha" app:srcCompat="@mipmap/ic_flecha" />
+                </LinearLayout>
+            </androidx.cardview.widget.CardView>
+
+            <androidx.cardview.widget.CardView
+                android:id="@+id/cardAvisoPrivacidad"
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:layout_marginBottom="8dp"
+                app:cardBackgroundColor="@color/ph_superficie"
+                app:cardCornerRadius="12dp"
+                app:cardElevation="0dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingStart="16dp"
+                    android:paddingEnd="16dp">
+
+                    <TextView
+                        android:id="@+id/tvAvisoPrivacidadPerfil"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Aviso y privacidad"
+                        android:textColor="@color/ph_texto"
+                        android:textSize="16sp" />
+
+                    <ImageView
+                        android:id="@+id/imgFlechaAvisoPrivacidad"
                         android:layout_width="24dp"
                         android:layout_height="24dp"
                         android:contentDescription="Flecha" app:srcCompat="@mipmap/ic_flecha" />

@@ -102,7 +102,7 @@
                             android:id="@+id/imgDispositivo1"
                             android:layout_width="match_parent"
                             android:layout_height="match_parent"
-                            android:contentDescription="Icono del nodo sensor" app:srcCompat="@mipmap/ic_sensor"
+                            android:contentDescription="Icono del sensor de la casa" app:srcCompat="@mipmap/ic_sensor"
                             android:padding="12dp" />
                     </androidx.cardview.widget.CardView>
 
@@ -117,7 +117,7 @@
                             android:id="@+id/tvNumeroDispositivo1"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:text="Dispositivo 1"
+                            android:text="Sensor"
                             android:textColor="@color/ph_texto_secundario"
                             android:textSize="12sp" />
 
@@ -125,7 +125,7 @@
                             android:id="@+id/tvNombreDispositivo1"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:text="Nodo Sensor ESP32"
+                            android:text="Sensor de la casa"
                             android:textColor="@color/ph_texto"
                             android:textSize="16sp"
                             android:textStyle="bold" />
@@ -135,7 +135,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
-                            android:text="Sensores MQ-2 y DHT22"
+                            android:text="Mide temperatura, humedad y gas (DHT22 y MQ-2)"
                             android:textColor="@color/ph_texto_secundario"
                             android:textSize="14sp" />
 
@@ -143,7 +143,7 @@
                             android:id="@+id/tvUbicacionDispositivo1"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:text="Casa Abuela · WiFi"
+                            android:text="Casa monitoreada · WiFi"
                             android:textColor="@color/ph_texto_secundario"
                             android:textSize="14sp" />
                     </LinearLayout>
@@ -187,7 +187,7 @@
                             android:id="@+id/imgDispositivo2"
                             android:layout_width="match_parent"
                             android:layout_height="match_parent"
-                            android:contentDescription="Icono del nodo central" app:srcCompat="@mipmap/ic_nodo_central"
+                            android:contentDescription="Icono de la central de alertas" app:srcCompat="@mipmap/ic_nodo_central"
                             android:padding="12dp" />
                     </androidx.cardview.widget.CardView>
 
@@ -202,7 +202,7 @@
                             android:id="@+id/tvNumeroDispositivo2"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:text="Dispositivo 2"
+                            android:text="Central"
                             android:textColor="@color/ph_texto_secundario"
                             android:textSize="12sp" />
 
@@ -210,7 +210,7 @@
                             android:id="@+id/tvNombreDispositivo2"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:text="Nodo Central ESP32"
+                            android:text="Central de alertas"
                             android:textColor="@color/ph_texto"
                             android:textSize="16sp"
                             android:textStyle="bold" />
@@ -287,7 +287,7 @@
                             android:id="@+id/tvNumeroDispositivo3"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:text="Dispositivo 3"
+                            android:text="Este celular"
                             android:textColor="@color/ph_texto_secundario"
                             android:textSize="12sp" />
 
@@ -313,7 +313,7 @@
                             android:id="@+id/tvUbicacionDispositivo3"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:text="Cuenta del cuidador"
+                            android:text="Cuenta de este celular"
                             android:textColor="@color/ph_texto_secundario"
                             android:textSize="14sp" />
                     </LinearLayout>
@@ -329,6 +329,13 @@
                         android:textStyle="bold" />
                 </LinearLayout>
             </androidx.cardview.widget.CardView>
+
+            <!-- Dispositivos agregados por el usuario (se llenan desde DispositivosActivity) -->
+            <LinearLayout
+                android:id="@+id/contenedorPropios"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
 
             <Button
                 android:id="@+id/btnAgregarDispositivo"
@@ -347,7 +354,7 @@
                 android:layout_height="52dp"
                 android:layout_marginTop="12dp"
                 android:backgroundTint="@color/ph_alerta"
-                android:text="Eliminar dispositivo existente"
+                android:text="Eliminar un dispositivo que agregué"
                 android:textAllCaps="false"
                 android:textColor="@color/ph_texto"
                 android:textSize="16sp"

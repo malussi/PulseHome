@@ -115,7 +115,7 @@ class SimulationTest {
     @Test
     fun repositorio_recorreLasSeisFasesYVuelveAlInicio() = runBlocking {
         var reloj = 0L
-        val repository = FakeDeviceRepository(intervalMillis = 1L, nowMillis = { reloj++ })
+        val repository = FakeDeviceRepository(intervalMillis = 1L, ticksPorFase = { 1 }, nowMillis = { reloj++ })
         val snapshots = repository.observeDevices().take(7).toList()
         assertEquals(7, snapshots.size)
         val estados = snapshots.map { sensorOf(it).connection }

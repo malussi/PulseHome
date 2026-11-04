@@ -13,3 +13,7 @@
 .externalNativeBuild
 .cxx
 local.properties
+
+# Claves de Firebase: nunca se suben al repositorio
+/app/google-services.json
+google-services.json

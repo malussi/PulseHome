@@ -1,0 +1,51 @@
+rules_version = '2';
+
+// Reglas de seguridad de Cloud Firestore para PulseHome.
+// Cada usuario solo puede leer y escribir su propio perfil, y los datos del perfil se validan:
+// nadie puede guardar campos inesperados ni un código de hogar con símbolos raros.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function esDueno(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    function perfilValido(d) {
+      return d.keys().hasOnly(['nombre', 'correo', 'rol', 'codigoHogar', 'creadoEn'])
+        && d.nombre is string && d.nombre.size() >= 2 && d.nombre.size() <= 60
+        && d.correo is string && d.correo == request.auth.token.email
+        && (!('rol' in d) || d.rol in ['nodo', 'monitor'])
+        && (!('codigoHogar' in d)
+            || (d.codigoHogar is string && d.codigoHogar.matches('^[A-Za-z0-9-]{6,32}$')));
+    }
+
+    function alertaValida(d) {
+      return d.keys().hasOnly(['variable', 'valor', 'ts', 'titulo'])
+        && d.variable in ['TEMPERATURE', 'HUMIDITY', 'GAS']
+        && d.valor is number
+        && d.ts is int && d.ts > 0
+        && d.titulo is string && d.titulo.size() > 0 && d.titulo.size() <= 60;
+    }
+
+    match /users/{uid} {
+      allow read: if esDueno(uid);
+      allow create, update: if esDueno(uid) && perfilValido(request.resource.data);
+      // El dueño puede eliminar su perfil (función "Eliminar cuenta"); nadie más.
+      allow delete: if esDueno(uid);
+
+      // Historial de alertas: el dueño las lee y las crea con formato válido.
+      // Nadie puede modificarlas. Solo el dueño puede borrarlas, y solo para eliminar su cuenta.
+      match /alertas/{alertaId} {
+        allow read: if esDueno(uid);
+        allow create: if esDueno(uid) && alertaValida(request.resource.data);
+        allow update: if false;
+        allow delete: if esDueno(uid);
+      }
+    }
+
+    // Todo lo demás queda cerrado.
+    match /{documento=**} {
+      allow read, write: if false;
+    }
+  }
+}

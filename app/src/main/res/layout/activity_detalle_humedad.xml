@@ -418,7 +418,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
-                        android:text="Se sugiere mantenerse alejado de zonas con mucho polvo."
+                        android:text="Si la humedad baja del límite, usa un humidificador o deja un recipiente con agua en la habitación."
                         android:textColor="@color/ph_texto_oscuro"
                         android:textSize="14sp" />
 
@@ -427,7 +427,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
-                        android:text="Revise cada cierto tiempo las condiciones de su hogar."
+                        android:text="Evita la calefacción directa y revisa el estado de la casa si la humedad sigue baja."
                         android:textColor="@color/ph_texto_oscuro"
                         android:textSize="14sp" />
                 </LinearLayout>

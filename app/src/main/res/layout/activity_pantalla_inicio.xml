@@ -93,7 +93,7 @@
                     android:gravity="center"
                     android:paddingStart="16dp"
                     android:paddingEnd="16dp"
-                    android:text="Casa Abuela"
+                    android:text="Casa monitoreada"
                     android:textColor="@color/ph_texto"
                     android:textSize="14sp"
                     android:textStyle="bold" />
@@ -199,12 +199,13 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="Sensor Temperatura"
+                                android:text="Temperatura"
                                 android:textColor="@color/ph_texto"
                                 android:textSize="16sp"
                                 android:textStyle="bold" />
 
                             <TextView
+                                android:id="@+id/tvActivoTemperatura"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="● Activo"
@@ -310,12 +311,13 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="Sensor Humedad"
+                                android:text="Humedad"
                                 android:textColor="@color/ph_texto"
                                 android:textSize="16sp"
                                 android:textStyle="bold" />
 
                             <TextView
+                                android:id="@+id/tvActivoHumedad"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="● Activo"
@@ -421,12 +423,13 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="Sensor Gas"
+                                android:text="Gas"
                                 android:textColor="@color/ph_texto"
                                 android:textSize="16sp"
                                 android:textStyle="bold" />
 
                             <TextView
+                                android:id="@+id/tvActivoGas"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="● Activo"
@@ -488,6 +491,22 @@
         </LinearLayout>
     </ScrollView>
 
+    <!-- Solo lo ve el monitor mientras la alarma del sensor está sonando -->
+    <Button
+        android:id="@+id/btnSilenciarInicio"
+        android:layout_width="match_parent"
+        android:layout_height="52dp"
+        android:layout_marginStart="16dp"
+        android:layout_marginTop="8dp"
+        android:layout_marginEnd="16dp"
+        android:backgroundTint="@color/ph_alerta"
+        android:text="Silenciar alarma de la casa"
+        android:textAllCaps="false"
+        android:textColor="@color/ph_texto"
+        android:textSize="16sp"
+        android:visibility="gone"
+        app:cornerRadius="12dp" />
+
     <androidx.cardview.widget.CardView
         android:id="@+id/cardUltimaAlerta"
         android:layout_width="match_parent"
@@ -532,46 +551,46 @@
         <ImageView
             android:id="@+id/navInicio"
             android:layout_width="0dp"
-            android:layout_height="48dp"
+            android:layout_height="match_parent"
             android:layout_weight="1"
             android:contentDescription="Inicio" app:srcCompat="@mipmap/ic_inicio"
-            android:padding="12dp" />
+            android:padding="16dp" />
 
         <ImageView
             android:id="@+id/navHistorial"
             android:layout_width="0dp"
-            android:layout_height="48dp"
+            android:layout_height="match_parent"
             android:layout_weight="1"
             android:alpha="0.7"
             android:contentDescription="Historial" app:srcCompat="@mipmap/ic_historial"
-            android:padding="12dp" />
+            android:padding="16dp" />
 
         <ImageView
             android:id="@+id/navNotificaciones"
             android:layout_width="0dp"
-            android:layout_height="48dp"
+            android:layout_height="match_parent"
             android:layout_weight="1"
             android:alpha="0.7"
             android:contentDescription="Notificaciones" app:srcCompat="@mipmap/ic_notificaciones"
-            android:padding="12dp" />
+            android:padding="16dp" />
 
         <ImageView
             android:id="@+id/navDispositivos"
             android:layout_width="0dp"
-            android:layout_height="48dp"
+            android:layout_height="match_parent"
             android:layout_weight="1"
             android:alpha="0.7"
             android:contentDescription="Dispositivos" app:srcCompat="@mipmap/ic_dispositivos"
-            android:padding="12dp" />
+            android:padding="16dp" />
 
         <ImageView
             android:id="@+id/navPerfil"
             android:layout_width="0dp"
-            android:layout_height="48dp"
+            android:layout_height="match_parent"
             android:layout_weight="1"
             android:alpha="0.7"
             android:contentDescription="Perfil" app:srcCompat="@mipmap/ic_perfil"
-            android:padding="12dp" />
+            android:padding="16dp" />
     </LinearLayout>
 
 </LinearLayout>

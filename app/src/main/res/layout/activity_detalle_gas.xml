@@ -418,7 +418,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
-                        android:text="Se sugiere ventilar el hogar durante el mediodía."
+                        android:text="Si el nivel de gas sube, ventila el lugar y evita encender luces o llamas."
                         android:textColor="@color/ph_texto_oscuro"
                         android:textSize="14sp" />
 
@@ -427,7 +427,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
-                        android:text="Revise las válvulas de gas para evitar posibles fugas."
+                        android:text="Si el olor persiste, sal de la casa y llama a Bomberos (132)."
                         android:textColor="@color/ph_texto_oscuro"
                         android:textSize="14sp" />
                 </LinearLayout>

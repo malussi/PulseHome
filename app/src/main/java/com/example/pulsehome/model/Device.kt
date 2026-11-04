@@ -37,6 +37,11 @@ data class SensorReading(
         const val HUMIDITY_MIN_PERCENT = 30.0
         // Gas como % del límite inferior de explosividad (%LEL). Alarma baja: 20 %.
         const val GAS_MAX_PERCENT = 20.0
+
+        // Umbral vigente. Parte en GAS_MAX_PERCENT y cambia cuando el monitor envía el comando
+        // "umbral_gas" y el nodo lo confirma (pantalla Activador).
+        @Volatile
+        var gasMaxPercent: Double = GAS_MAX_PERCENT
     }
 
     val isTemperatureOutOfRange: Boolean
@@ -46,7 +51,7 @@ data class SensorReading(
         get() = relativeHumidity < HUMIDITY_MIN_PERCENT
 
     val isGasOutOfRange: Boolean
-        get() = gasPercent > GAS_MAX_PERCENT
+        get() = gasPercent > gasMaxPercent
 
     val isOutsideDemoRange: Boolean
         get() = isTemperatureOutOfRange || isHumidityOutOfRange || isGasOutOfRange

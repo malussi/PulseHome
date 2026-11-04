@@ -418,7 +418,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
-                        android:text="Se sugiere mantenerse hidratado en todo momento."
+                        android:text="Mantén la temperatura de la casa entre 15 °C y 30 °C."
                         android:textColor="@color/ph_texto_oscuro"
                         android:textSize="14sp" />
 
@@ -427,7 +427,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
-                        android:text="Ventile la casa cuando la temperatura pase de los 30°C."
+                        android:text="Si pasa de 30 °C, ventila el espacio y revisa estufas u otras fuentes de calor. Desde 50 °C, sal del lugar y llama a Bomberos (132)."
                         android:textColor="@color/ph_texto_oscuro"
                         android:textSize="14sp" />
                 </LinearLayout>

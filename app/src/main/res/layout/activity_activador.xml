@@ -1,0 +1,491 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Pantalla Activador: el familiar envía órdenes al nodo sensor.
+     Misma estructura y convención de ids que Perfil y Dispositivos
+     (encabezado, ScrollView con tarjetas, barra de navegación inferior). -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/ph_fondo"
+    android:orientation="vertical"
+    tools:context=".ActivadorActivity">
+
+    <!-- Encabezado -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:padding="16dp">
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/tvAdministracion"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Administración"
+                android:textColor="@color/ph_texto_secundario"
+                android:textSize="12sp" />
+
+            <TextView
+                android:id="@+id/tvNombreApp"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="PulseHome"
+                android:textColor="@color/ph_texto"
+                android:textSize="24sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="end"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/tvTituloPantalla"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Panel de control"
+                android:textColor="@color/ph_texto"
+                android:textSize="16sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvConexion"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Sistema conectado"
+                android:textColor="@color/ph_normal_texto"
+                android:textSize="12sp" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <!-- ¿Para qué se usa este celular? y estado de la conexión MQTT -->
+            <androidx.cardview.widget.CardView
+                android:id="@+id/cardRol"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="16dp"
+                app:cardBackgroundColor="@color/ph_superficie"
+                app:cardCornerRadius="12dp"
+                app:cardElevation="0dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="16dp">
+
+                    <TextView
+                        android:id="@+id/tvRol"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="¿Para qué se usa este celular?"
+                        android:textColor="@color/ph_texto"
+                        android:textSize="16sp"
+                        android:textStyle="bold" />
+
+                    <RadioGroup
+                        android:id="@+id/rgRol"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:orientation="vertical">
+
+                        <RadioButton
+                            android:id="@+id/rbRolMonitor"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="Vigilar la casa (familiar): ve los datos y envía órdenes"
+                            android:textColor="@color/ph_texto" />
+
+                        <RadioButton
+                            android:id="@+id/rbRolNodo"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="Medir en la casa (sensor simulado): genera los datos y recibe órdenes"
+                            android:textColor="@color/ph_texto" />
+                    </RadioGroup>
+
+                    <TextView
+                        android:id="@+id/tvEstadoMqtt"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:text="Conectando con el servidor..."
+                        android:textColor="@color/ph_texto_secundario"
+                        android:textSize="12sp" />
+                </LinearLayout>
+            </androidx.cardview.widget.CardView>
+
+            <!-- Alarma sonora -->
+            <androidx.cardview.widget.CardView
+                android:id="@+id/cardAlarma"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                app:cardBackgroundColor="@color/ph_superficie"
+                app:cardCornerRadius="12dp"
+                app:cardElevation="0dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="16dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <ImageView
+                            android:id="@+id/imgAlarma"
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
+                            android:contentDescription="Icono alarma"
+                            app:srcCompat="@mipmap/ic_alerta" />
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="16dp"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:id="@+id/tvAlarma"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Alarma sonora"
+                                android:textColor="@color/ph_texto"
+                                android:textSize="16sp"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:id="@+id/tvEstadoAlarma"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Silenciada"
+                                android:textColor="@color/ph_normal_texto"
+                                android:textSize="12sp" />
+                        </LinearLayout>
+
+                        <com.google.android.material.materialswitch.MaterialSwitch
+                            android:id="@+id/swAlarma"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/tvComandoAlarma"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:text="Sin órdenes enviadas"
+                        android:textColor="@color/ph_texto_secundario"
+                        android:textSize="12sp" />
+                </LinearLayout>
+            </androidx.cardview.widget.CardView>
+
+            <!-- Umbral de gas -->
+            <androidx.cardview.widget.CardView
+                android:id="@+id/cardUmbralGas"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                app:cardBackgroundColor="@color/ph_superficie"
+                app:cardCornerRadius="12dp"
+                app:cardElevation="0dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="16dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:id="@+id/tvUmbralGas"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="Nivel de aviso de gas"
+                            android:textColor="@color/ph_texto"
+                            android:textSize="16sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/tvValorUmbralGas"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="20 % del límite de explosión"
+                            android:textColor="@color/ph_primario_claro"
+                            android:textSize="16sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+
+                    <!-- Rango de 10 a 40 % del límite de explosión, de 5 en 5 -->
+                    <com.google.android.material.slider.Slider
+                        android:id="@+id/sliderUmbralGas"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:stepSize="5"
+                        android:value="20"
+                        android:valueFrom="10"
+                        android:valueTo="40" />
+
+                    <TextView
+                        android:id="@+id/tvComandoUmbral"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Sin órdenes enviadas"
+                        android:textColor="@color/ph_texto_secundario"
+                        android:textSize="12sp" />
+                </LinearLayout>
+            </androidx.cardview.widget.CardView>
+
+            <!-- Situación de prueba -->
+            <androidx.cardview.widget.CardView
+                android:id="@+id/cardSimulador"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                app:cardBackgroundColor="@color/ph_superficie"
+                app:cardCornerRadius="12dp"
+                app:cardElevation="0dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="16dp">
+
+                    <TextView
+                        android:id="@+id/tvSimulador"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Situación de prueba"
+                        android:textColor="@color/ph_texto"
+                        android:textSize="16sp"
+                        android:textStyle="bold" />
+
+                    <RadioGroup
+                        android:id="@+id/rgEscenario"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:orientation="vertical">
+
+                        <RadioButton
+                            android:id="@+id/rbEscenarioNormal"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="Normal"
+                            android:textColor="@color/ph_texto" />
+
+                        <RadioButton
+                            android:id="@+id/rbEscenarioTemperaturaAlta"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="Temperatura alta"
+                            android:textColor="@color/ph_texto" />
+
+                        <RadioButton
+                            android:id="@+id/rbEscenarioHumedadBaja"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="Humedad baja"
+                            android:textColor="@color/ph_texto" />
+
+                        <RadioButton
+                            android:id="@+id/rbEscenarioFugaGas"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="Fuga de gas"
+                            android:textColor="@color/ph_texto" />
+
+                        <RadioButton
+                            android:id="@+id/rbEscenarioIncendio"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="Posible incendio"
+                            android:textColor="@color/ph_texto" />
+
+                        <RadioButton
+                            android:id="@+id/rbEscenarioAuto"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:checked="true"
+                            android:text="Automática (cambia sola cada cierto tiempo)"
+                            android:textColor="@color/ph_texto" />
+                    </RadioGroup>
+
+                    <TextView
+                        android:id="@+id/tvEscenarioActual"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:text="Situación elegida: Normal"
+                        android:textColor="@color/ph_texto_secundario"
+                        android:textSize="12sp" />
+                </LinearLayout>
+            </androidx.cardview.widget.CardView>
+
+            <!-- Código de hogar -->
+            <androidx.cardview.widget.CardView
+                android:id="@+id/cardCodigoHogar"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                app:cardBackgroundColor="@color/ph_superficie"
+                app:cardCornerRadius="12dp"
+                app:cardElevation="0dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="16dp">
+
+                    <TextView
+                        android:id="@+id/tvCodigoHogar"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Código de hogar"
+                        android:textColor="@color/ph_texto"
+                        android:textSize="16sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tvAyudaCodigoHogar"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:text="De 6 a 32 letras, números o guion. Ambos celulares deben usar el mismo código."
+                        android:textColor="@color/ph_texto_secundario"
+                        android:textSize="12sp" />
+
+                    <EditText
+                        android:id="@+id/etCodigoHogar"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:autofillHints="none"
+                        android:hint="Ej: PH-7K3Q"
+                        android:inputType="textCapCharacters|textNoSuggestions"
+                        android:maxLength="32"
+                        android:textColor="@color/ph_texto"
+                        android:textColorHint="@color/ph_texto_secundario" />
+
+                    <TextView
+                        android:id="@+id/tvErrorCodigoHogar"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:text=""
+                        android:textColor="@color/ph_alerta_texto"
+                        android:textSize="12sp" />
+
+                    <Button
+                        android:id="@+id/btnGuardarCodigoHogar"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:text="Guardar código" />
+
+                    <Button
+                        android:id="@+id/btnGenerarCodigoHogar"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="Generar código nuevo" />
+
+                </LinearLayout>
+            </androidx.cardview.widget.CardView>
+        </LinearLayout>
+    </ScrollView>
+
+    <!-- Barra de navegación (el Activador cuelga de Perfil, por eso Perfil queda resaltado) -->
+    <LinearLayout
+        android:id="@+id/barraNavegacion"
+        android:layout_width="match_parent"
+        android:layout_height="64dp"
+        android:background="@color/ph_primario"
+        android:orientation="horizontal">
+
+        <ImageView
+            android:id="@+id/navInicio"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:alpha="0.7"
+            android:contentDescription="Inicio"
+            android:padding="16dp"
+            app:srcCompat="@mipmap/ic_inicio" />
+
+        <ImageView
+            android:id="@+id/navHistorial"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:alpha="0.7"
+            android:contentDescription="Historial"
+            android:padding="16dp"
+            app:srcCompat="@mipmap/ic_historial" />
+
+        <ImageView
+            android:id="@+id/navNotificaciones"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:alpha="0.7"
+            android:contentDescription="Notificaciones"
+            android:padding="16dp"
+            app:srcCompat="@mipmap/ic_notificaciones" />
+
+        <ImageView
+            android:id="@+id/navDispositivos"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:alpha="0.7"
+            android:contentDescription="Dispositivos"
+            android:padding="16dp"
+            app:srcCompat="@mipmap/ic_dispositivos" />
+
+        <ImageView
+            android:id="@+id/navPerfil"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:alpha="1"
+            android:contentDescription="Perfil"
+            android:padding="16dp"
+            app:srcCompat="@mipmap/ic_perfil" />
+    </LinearLayout>
+
+</LinearLayout>
