@@ -150,6 +150,9 @@ class SesionHogar(
         SensorReading.gasMaxPercent = SensorReading.GAS_MAX_PERCENT
     }
 
+    // Se lanza cuando el celular lleva demasiado tiempo sin conexión con el broker.
+    private class ReintentarConexion : Exception("Reintentar conexión")
+
     private suspend fun ejecutar(cfg: ConfigHogar) {
         reiniciarEstado()
         configActual = cfg
@@ -157,22 +160,47 @@ class SesionHogar(
         // Un código inválido nunca llega a un tema MQTT.
         if (!esCodigoHogarValido(cfg.codigoHogar)) return
 
+        // Si la conexión no vuelve sola, se crea una conexión nueva con usuario y clave completos.
+        while (true) {
+            val reintentar = ejecutarUnaVez(cfg)
+            if (!reintentar) return
+            delay(1_000)
+        }
+    }
+
+    // Abre una conexión y mantiene el rol hasta que se cancele. Devuelve true si debe reintentar.
+    private suspend fun ejecutarUnaVez(cfg: ConfigHogar): Boolean {
         val con = ConexionMqtt(cfg.codigoHogar, cfg.rol)
         conexion = con
         try {
             con.conectar()
             coroutineScope {
                 launch { con.conectado.collect { _enLinea.value = it } }
+                launch { vigilarConexion(con) }
                 if (cfg.rol == Rol.NODO_SENSOR) {
                     lanzarNodo(cfg.codigoHogar, con)
                 } else {
                     lanzarMonitor(cfg.codigoHogar, con)
                 }
             }
+            return false
+        } catch (e: ReintentarConexion) {
+            return true
         } finally {
             conexion = null
             con.cerrar()
             _enLinea.value = false
+        }
+    }
+
+    // Si pasan 15 segundos sin conexión, la reconexión automática de la librería falló
+    // (por ejemplo, el broker rechaza el usuario al reconectar). Se pide una conexión nueva.
+    private suspend fun vigilarConexion(con: ConexionMqtt) {
+        con.conectado.collectLatest { ok ->
+            if (!ok) {
+                delay(15_000)
+                throw ReintentarConexion()
+            }
         }
     }
 

@@ -2,9 +2,9 @@
 
 Aplicación Android que simula el monitoreo y control de una casa con sensores IoT. Un celular hace de **sensor de la casa simulado** (publica temperatura, humedad y gas) y otro hace de **monitor familiar** (recibe los datos, muestra alertas y envía órdenes). Los dos se comunican por WiFi con MQTT cifrado, y la cuenta de cada usuario se gestiona con Firebase.
 
-Proyecto individual de la Unidad 2 del ramo TI3042 Aplicaciones Móviles para IoT (INACAP Santiago Centro).
+Proyecto grupal de la Unidad 2 del ramo TI3042 Aplicaciones Móviles para IoT (INACAP Santiago Centro).
 
-Autor: Nicolás Mellado Cabezas
+Autores: Matías Cadillo, Nicolás Mellado y Said Sepúlveda
 
 ---
 
