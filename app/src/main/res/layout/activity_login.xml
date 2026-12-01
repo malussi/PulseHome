@@ -129,6 +129,20 @@
         android:textSize="16sp"
         app:cornerRadius="12dp" />
 
+    <Button
+        android:id="@+id/btnGoogle"
+        android:layout_width="match_parent"
+        android:layout_height="52dp"
+        android:layout_marginTop="12dp"
+        android:backgroundTint="@android:color/transparent"
+        android:text="Continuar con Google"
+        android:textAllCaps="false"
+        android:textColor="@color/ph_texto"
+        android:textSize="16sp"
+        app:cornerRadius="12dp"
+        app:strokeColor="@color/ph_borde"
+        app:strokeWidth="1dp" />
+
     <TextView
         android:id="@+id/tvOlvidoContrasena"
         android:layout_width="match_parent"

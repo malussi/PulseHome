@@ -16,9 +16,8 @@
         android:padding="16dp">
 
         <LinearLayout
-            android:layout_width="0dp"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
             android:orientation="vertical">
 
             <TextView
@@ -40,8 +39,10 @@
         </LinearLayout>
 
         <LinearLayout
-            android:layout_width="wrap_content"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:layout_weight="1"
             android:gravity="end"
             android:orientation="vertical">
 
@@ -99,58 +100,154 @@
         android:id="@+id/barraNavegacion"
         android:layout_width="match_parent"
         android:layout_height="64dp"
-        android:background="@color/ph_primario"
+        android:background="@color/ph_primario_oscuro"
         android:orientation="horizontal">
 
-        <ImageView
+        <LinearLayout
             android:id="@+id/navInicio"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
-            android:alpha="0.7"
+            android:alpha="0.85"
+            android:clickable="true"
             android:contentDescription="Inicio"
-            android:padding="16dp"
-            app:srcCompat="@mipmap/ic_inicio" />
+            android:focusable="true"
+            android:gravity="center"
+            android:orientation="vertical">
 
-        <ImageView
+            <ImageView
+                android:layout_width="26dp"
+                android:layout_height="26dp"
+                android:importantForAccessibility="no"
+                app:srcCompat="@mipmap/ic_inicio" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:importantForAccessibility="no"
+                android:maxLines="1"
+                android:text="Inicio"
+                android:textColor="@color/ph_texto"
+                android:textSize="10sp" />
+        </LinearLayout>
+
+        <LinearLayout
             android:id="@+id/navHistorial"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
-            android:alpha="0.7"
+            android:alpha="0.85"
+            android:clickable="true"
             android:contentDescription="Historial"
-            android:padding="16dp"
-            app:srcCompat="@mipmap/ic_historial" />
+            android:focusable="true"
+            android:gravity="center"
+            android:orientation="vertical">
 
-        <ImageView
+            <ImageView
+                android:layout_width="26dp"
+                android:layout_height="26dp"
+                android:importantForAccessibility="no"
+                app:srcCompat="@mipmap/ic_historial" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:importantForAccessibility="no"
+                android:maxLines="1"
+                android:text="Historial"
+                android:textColor="@color/ph_texto"
+                android:textSize="10sp" />
+        </LinearLayout>
+
+        <LinearLayout
             android:id="@+id/navNotificaciones"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
             android:alpha="1"
+            android:clickable="true"
             android:contentDescription="Notificaciones"
-            android:padding="16dp"
-            app:srcCompat="@mipmap/ic_notificaciones" />
+            android:focusable="true"
+            android:gravity="center"
+            android:orientation="vertical">
 
-        <ImageView
+            <ImageView
+                android:layout_width="26dp"
+                android:layout_height="26dp"
+                android:importantForAccessibility="no"
+                app:srcCompat="@mipmap/ic_notificaciones" />
+
+            <TextView
+                android:textStyle="bold"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:importantForAccessibility="no"
+                android:maxLines="1"
+                android:text="Notificaciones"
+                android:textColor="@color/ph_texto"
+                android:textSize="10sp" />
+        </LinearLayout>
+
+        <LinearLayout
             android:id="@+id/navDispositivos"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
-            android:alpha="0.7"
+            android:alpha="0.85"
+            android:clickable="true"
             android:contentDescription="Dispositivos"
-            android:padding="16dp"
-            app:srcCompat="@mipmap/ic_dispositivos" />
+            android:focusable="true"
+            android:gravity="center"
+            android:orientation="vertical">
 
-        <ImageView
+            <ImageView
+                android:layout_width="26dp"
+                android:layout_height="26dp"
+                android:importantForAccessibility="no"
+                app:srcCompat="@mipmap/ic_dispositivos" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:importantForAccessibility="no"
+                android:maxLines="1"
+                android:text="Dispositivos"
+                android:textColor="@color/ph_texto"
+                android:textSize="10sp" />
+        </LinearLayout>
+
+        <LinearLayout
             android:id="@+id/navPerfil"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
-            android:alpha="0.7"
+            android:alpha="0.85"
+            android:clickable="true"
             android:contentDescription="Perfil"
-            android:padding="16dp"
-            app:srcCompat="@mipmap/ic_perfil" />
+            android:focusable="true"
+            android:gravity="center"
+            android:orientation="vertical">
+
+            <ImageView
+                android:layout_width="26dp"
+                android:layout_height="26dp"
+                android:importantForAccessibility="no"
+                app:srcCompat="@mipmap/ic_perfil" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:importantForAccessibility="no"
+                android:maxLines="1"
+                android:text="Perfil"
+                android:textColor="@color/ph_texto"
+                android:textSize="10sp" />
+        </LinearLayout>
     </LinearLayout>
 
 </LinearLayout>

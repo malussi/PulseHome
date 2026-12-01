@@ -8,7 +8,9 @@ import android.widget.EditText
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
+import com.example.pulsehome.data.ResultadoGoogle
 import com.example.pulsehome.data.ResultadoOp
+import com.example.pulsehome.data.pedirCredencialGoogle
 import com.example.pulsehome.model.LimiteIntentos
 import com.example.pulsehome.model.errorCorreo
 import com.example.pulsehome.model.normalizarCorreo
@@ -60,23 +62,8 @@ class LoginActivity : AppCompatActivity() {
                 when (resultado) {
                     ResultadoOp.Ok -> {
                         limite.registrarExito()
-                        // Trae de la nube el nombre, el rol y el código de hogar de esta cuenta.
-                        val perfil = app.cuenta.cargarPerfil()
-                        if (perfil != null) {
-                            ajustes.aplicarPerfil(perfil)
-                        } else {
-                            ajustes.guardarPerfil(
-                                app.cuenta.nombreEnAuth.ifBlank { "Usuario" }, app.cuenta.correo
-                            )
-                            Toast.makeText(
-                                this@LoginActivity,
-                                "No se pudo cargar tu perfil. Revisa tu conexión y configura el hogar en el Panel de control.",
-                                Toast.LENGTH_LONG
-                            ).show()
-                        }
-                        app.cuenta.marcarSesionLista()
                         contrasena.text.clear()
-                        irAInicio()
+                        terminarInicio()
                     }
                     is ResultadoOp.Error -> {
                         // Solo las credenciales incorrectas cuentan para el bloqueo: un fallo de red no.
@@ -94,11 +81,48 @@ class LoginActivity : AppCompatActivity() {
                 }
             }
         }
+        findViewById<android.view.View>(R.id.btnGoogle).setOnClickListener { iniciarConGoogle(it) }
         findViewById<android.view.View>(R.id.tvOlvidoContrasena).setOnClickListener {
             startActivity(Intent(this, RecuperarContrasenaActivity::class.java))
         }
         findViewById<android.view.View>(R.id.tvIrRegistro).setOnClickListener {
             startActivity(Intent(this, RegistroActivity::class.java))
+        }
+    }
+
+    // Trae de la nube el nombre y el correo de la cuenta y entra a Inicio.
+    // Lo comparten el login con contraseña y el login con Google.
+    private suspend fun terminarInicio() {
+        val perfil = app.cuenta.cargarPerfil()
+        if (perfil != null) {
+            ajustes.aplicarPerfil(perfil)
+        } else {
+            ajustes.guardarPerfil(
+                app.cuenta.nombreEnAuth.ifBlank { "Usuario" }, app.cuenta.correo
+            )
+            Toast.makeText(
+                this,
+                "No se pudo cargar tu perfil. Revisa tu conexión a internet.",
+                Toast.LENGTH_LONG
+            ).show()
+        }
+        app.cuenta.marcarSesionLista()
+        irAInicio()
+    }
+
+    // Muestra el selector de cuentas de Google y entra con la cuenta elegida.
+    private fun iniciarConGoogle(boton: android.view.View) {
+        mostrarError(R.id.tvError, null)
+        boton.isEnabled = false
+        lifecycleScope.launch {
+            when (val g = pedirCredencialGoogle(this@LoginActivity)) {
+                is ResultadoGoogle.Ok -> when (val r = app.cuenta.ingresarConGoogle(g.credencial)) {
+                    ResultadoOp.Ok -> terminarInicio()
+                    is ResultadoOp.Error -> mostrarError(R.id.tvError, r.mensaje)
+                }
+                is ResultadoGoogle.Error -> mostrarError(R.id.tvError, g.mensaje)
+            }
+            boton.isEnabled = true
         }
     }
 

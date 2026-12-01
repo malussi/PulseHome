@@ -4,21 +4,15 @@ import android.os.Bundle
 import android.view.View
 import android.widget.Button
 import android.widget.EditText
-import android.widget.RadioGroup
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import com.example.pulsehome.data.ResultadoOp
 import com.example.pulsehome.model.PerfilUsuario
-import com.example.pulsehome.model.Rol
-import com.example.pulsehome.model.errorCodigoOpcional
 import com.example.pulsehome.model.errorRegistro
-import com.example.pulsehome.model.generarCodigoHogar
 import com.example.pulsehome.model.normalizarCorreo
 import kotlinx.coroutines.launch
 
-// Crear cuenta en Firebase Authentication. Además del nombre, el correo y la contraseña,
-// el usuario elige el papel de su celular (monitor o nodo sensor simulado) y, si quiere,
-// el código del hogar al que se une. Esos datos quedan en su perfil de Cloud Firestore.
+// Crear cuenta en Firebase Authentication. El nombre y el correo quedan además en su perfil de Cloud Firestore.
 class RegistroActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -30,7 +24,6 @@ class RegistroActivity : AppCompatActivity() {
         val contrasena = findViewById<EditText>(R.id.etContrasena)
         val repetir = findViewById<EditText>(R.id.etRepetirContrasena)
         agregarMostrarContrasena(contrasena, repetir)
-        val codigo = findViewById<EditText>(R.id.etCodigoHogar)
         val boton = findViewById<Button>(R.id.btnCrearCuenta)
 
         boton.setOnClickListener {
@@ -38,18 +31,13 @@ class RegistroActivity : AppCompatActivity() {
             val error = errorRegistro(
                 nombre.text.toString(), correo.text.toString(),
                 contrasena.text.toString(), repetir.text.toString()
-            ) ?: errorCodigoOpcional(codigo.text.toString())
+            )
             if (error != null) {
                 mostrarError(R.id.tvError, error)
                 return@setOnClickListener
             }
 
-            val rol = if (findViewById<RadioGroup>(R.id.rgRol).checkedRadioButtonId == R.id.rbRolNodo)
-                Rol.NODO_SENSOR else Rol.MONITOR
-            val codigoHogar = codigo.text.toString().trim().uppercase().ifEmpty { generarCodigoHogar() }
-            val perfil = PerfilUsuario(
-                nombre.text.toString().trim(), normalizarCorreo(correo.text.toString()), rol, codigoHogar
-            )
+            val perfil = PerfilUsuario(nombre.text.toString().trim(), normalizarCorreo(correo.text.toString()))
 
             boton.isEnabled = false
             boton.text = "Creando cuenta..."

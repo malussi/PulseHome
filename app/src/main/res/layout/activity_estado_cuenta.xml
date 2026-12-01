@@ -108,22 +108,6 @@
                         android:textColor="@color/ph_texto"
                         android:textSize="16sp" />
 
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:text="Rol en el hogar"
-                        android:textColor="@color/ph_texto_secundario"
-                        android:textSize="12sp" />
-
-                    <TextView
-                        android:id="@+id/tvRolHogar"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:text="-"
-                        android:textColor="@color/ph_texto"
-                        android:textSize="16sp" />
-
                 </LinearLayout>
             </androidx.cardview.widget.CardView>
 
@@ -141,22 +125,6 @@
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
                     android:padding="16dp">
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:text="Código de hogar"
-                        android:textColor="@color/ph_texto_secundario"
-                        android:textSize="12sp" />
-
-                    <TextView
-                        android:id="@+id/tvCodigoHogar"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:text="-"
-                        android:textColor="@color/ph_texto"
-                        android:textSize="16sp" />
 
                     <TextView
                         android:layout_width="match_parent"
@@ -186,7 +154,7 @@
                         android:id="@+id/tvCifrado"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="TLS (puerto 8883)"
+                        android:text="TLS (HTTPS)"
                         android:textColor="@color/ph_texto"
                         android:textSize="16sp" />
 

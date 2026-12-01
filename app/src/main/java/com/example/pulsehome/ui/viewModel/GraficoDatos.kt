@@ -1,5 +1,6 @@
 package com.example.pulsehome.ui.viewModel
 
+import com.example.pulsehome.model.LimitesAlerta
 import com.example.pulsehome.model.SensorReading
 import com.example.pulsehome.model.SensorVariable
 
@@ -9,12 +10,13 @@ import com.example.pulsehome.model.SensorVariable
 // Zona segura de cada variable. null significa que ese lado no tiene límite.
 data class RangoSeguro(val minimo: Double?, val maximo: Double?)
 
-fun rangoSeguroDe(variable: SensorVariable): RangoSeguro = when (variable) {
-    SensorVariable.TEMPERATURE ->
-        RangoSeguro(SensorReading.TEMPERATURE_MIN_CELSIUS, SensorReading.TEMPERATURE_MAX_CELSIUS)
-    SensorVariable.HUMIDITY -> RangoSeguro(SensorReading.HUMIDITY_MIN_PERCENT, null)
-    SensorVariable.GAS -> RangoSeguro(null, SensorReading.gasMaxPercent)
-}
+// La zona segura que se dibuja es el rango cómodo (el de aviso) del dispositivo.
+fun rangoSeguroDe(variable: SensorVariable, limites: LimitesAlerta = LimitesAlerta.POR_DEFECTO): RangoSeguro =
+    when (variable) {
+        SensorVariable.TEMPERATURE -> RangoSeguro(limites.tempAvisoMin, limites.tempAvisoMax)
+        SensorVariable.HUMIDITY -> RangoSeguro(limites.humAvisoMin, limites.humAvisoMax)
+        SensorVariable.GAS -> RangoSeguro(null, limites.gasAlertaPorcentaje.toDouble())
+    }
 
 // Un punto del gráfico ya escalado al tamaño de la vista. "fuera" indica si ese valor
 // estaba fuera de la zona segura.

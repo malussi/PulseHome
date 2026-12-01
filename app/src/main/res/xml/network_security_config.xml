@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Seguridad de red: la app no acepta conexiones sin cifrar (HTTP ni MQTT sin TLS).
+<!-- Seguridad de red: la app no acepta conexiones sin cifrar (solo HTTPS/TLS).
      Solo se confía en los certificados del sistema. -->
 <network-security-config>
     <base-config cleartextTrafficPermitted="false">

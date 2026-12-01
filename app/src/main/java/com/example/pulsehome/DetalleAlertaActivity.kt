@@ -9,6 +9,7 @@ import androidx.appcompat.app.AppCompatActivity
 import com.example.pulsehome.model.AlertEvent
 import com.example.pulsehome.model.SensorVariable
 import com.example.pulsehome.model.etiquetaDia
+import com.example.pulsehome.model.LimitesAlerta
 import com.example.pulsehome.model.recomendacionDeAlerta
 import com.example.pulsehome.ui.viewModel.formatLimit
 import com.example.pulsehome.ui.viewModel.formatNumber
@@ -37,7 +38,8 @@ class DetalleAlertaActivity : AppCompatActivity() {
         findViewById<TextView>(R.id.tvValorAlerta).text = formatNumber(variable, valor)
         findViewById<TextView>(R.id.tvCuando).text =
             "${etiquetaDia(instante, ahora)} · ${formatTime(instante)} (${timeAgo(instante, ahora)})"
-        findViewById<TextView>(R.id.tvLimite).text = formatLimit(variable)
+        findViewById<TextView>(R.id.tvLimite).text =
+            formatLimit(variable, devicesViewModel.uiState.value.sensorNode?.limites ?: LimitesAlerta.POR_DEFECTO)
         findViewById<TextView>(R.id.tvRecomendacion).text = recomendacionDeAlerta(variable, titulo, valor)
 
         configurarSilenciarAlarma()

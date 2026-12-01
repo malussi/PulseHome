@@ -1,8 +1,8 @@
 package com.example.pulsehome.ui.viewModel
 
 import com.example.pulsehome.data.DevicesRepository
-import com.example.pulsehome.data.FakeDeviceRepository
-import com.example.pulsehome.data.simulatedSnapshot
+import com.example.pulsehome.model.SensorReading
+import com.example.pulsehome.ui.dispositivo
 import com.example.pulsehome.model.AlertEvent
 import com.example.pulsehome.model.AlertasRepositorio
 import com.example.pulsehome.model.Device
@@ -43,19 +43,26 @@ class AlertasPersistentesTest {
         override fun guardar(alerta: AlertEvent) { guardadas += alerta }
     }
 
-    private fun repoConFases(fases: List<Int>): DevicesRepository = object : DevicesRepository {
+    // Lecturas de un Arduino: normal, temperatura alta, humedad baja y gas alto, y vuelta a lo normal.
+    private fun lectura(t: Double, h: Double, g: Double, ts: Long) = SensorReading(t, h, g, ts)
+
+    private fun cicloDeLecturas(inicio: Long): List<SensorReading> = listOf(
+        lectura(24.0, 45.0, 5.0, inicio),
+        lectura(33.0, 45.0, 5.0, inicio + 60000L),  // temperatura alta
+        lectura(24.0, 20.0, 5.0, inicio + 120000L),  // humedad baja (y la temperatura vuelve)
+        lectura(24.0, 45.0, 40.0, inicio + 180000L), // gas alto (y la humedad vuelve)
+        lectura(24.0, 45.0, 5.0, inicio + 240000L)   // todo normal
+    )
+
+    private fun repoConLecturas(lecturas: List<SensorReading>): DevicesRepository = object : DevicesRepository {
         override fun observeDevices(): Flow<List<Device>> = flow {
-            var previo = emptyList<Device>()
-            fases.forEachIndexed { i, fase ->
-                previo = simulatedSnapshot(fase, previo, 1_000L + i)
-                emit(previo)
-            }
+            lecturas.forEach { emit(listOf(dispositivo(lectura = it))) }
         }
     }
 
     @Test fun cadaAlertaNuevaSeGuardaUnaSolaVez() {
         val almacen = AlmacenFalso()
-        DevicesViewModel(repoConFases((0 until FakeDeviceRepository.PHASES).toList()), almacen, ambito = ambitoDePrueba())
+        DevicesViewModel(repoConLecturas(cicloDeLecturas(1_000L)), almacen, ambito = ambitoDePrueba())
         // un ciclo completo genera tres alertas: temperatura, humedad y gas
         eventualmente {
             assertEquals(3, almacen.guardadas.size)
@@ -66,13 +73,13 @@ class AlertasPersistentesTest {
     @Test fun elHistorialGuardadoSeMuestraConLasDeEstaSesion() {
         val antigua1 = AlertEvent(SensorVariable.GAS, 25.0, 10, "Gas alto")
         val antigua2 = AlertEvent(SensorVariable.HUMIDITY, 20.0, 20, "Humedad baja")
-        val vm = DevicesViewModel(repoConFases(listOf(0)), AlmacenFalso(listOf(antigua2, antigua1)), ambito = ambitoDePrueba())
-        // en la fase 0 no hay alertas nuevas: solo se ven las guardadas, la más reciente primero
+        val vm = DevicesViewModel(repoConLecturas(listOf(lectura(24.0, 45.0, 5.0, 1_000L))), AlmacenFalso(listOf(antigua2, antigua1)), ambito = ambitoDePrueba())
+        // con una lectura normal no hay alertas nuevas: solo se ven las guardadas, la más reciente primero
         eventualmente { assertEquals(listOf(antigua2, antigua1), vm.uiState.value.alerts) }
     }
 
     @Test fun sinAlmacenFuncionaComoAntes() {
-        val vm = DevicesViewModel(repoConFases((0 until FakeDeviceRepository.PHASES).toList()), ambito = ambitoDePrueba())
+        val vm = DevicesViewModel(repoConLecturas(cicloDeLecturas(1_000L)), ambito = ambitoDePrueba())
         eventualmente {
             assertEquals(3, vm.uiState.value.alerts.size)
             assertTrue(vm.uiState.value.alerts.size <= DevicesUiState.MAX_ALERTS)
@@ -81,8 +88,8 @@ class AlertasPersistentesTest {
 
     @Test fun variosCiclosSeguidosNoSaturanLaNube() {
         val almacen = AlmacenFalso()
-        val fases = (0 until 5).flatMap { (0 until FakeDeviceRepository.PHASES).toList() }
-        val vm = DevicesViewModel(repoConFases(fases), almacen, ambito = ambitoDePrueba())
+        val lecturas = (0 until 5).flatMap { cicloDeLecturas(1_000L + it * 10) }
+        val vm = DevicesViewModel(repoConLecturas(lecturas), almacen, ambito = ambitoDePrueba())
         // cinco ciclos en menos de 5 minutos: solo 1 alerta guardada por tipo (3 en total)...
         eventualmente {
             assertEquals(3, almacen.guardadas.size)

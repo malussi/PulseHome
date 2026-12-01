@@ -10,7 +10,6 @@ import androidx.cardview.widget.CardView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
-import com.example.pulsehome.model.Rol
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.launch
 
@@ -30,6 +29,8 @@ class PerfilActivity : AppCompatActivity() {
 
         abrirAlTocar(R.id.cardCambiarCuenta, EditarCuentaActivity::class.java)
         abrirAlTocar(R.id.cardCambiarContrasena, CambiarContrasenaActivity::class.java)
+        // Quien entra solo con Google no tiene contraseña propia que cambiar.
+        if (app.cuenta.usaSoloGoogle) findViewById<View>(R.id.cardCambiarContrasena).visibility = View.GONE
         abrirAlTocar(R.id.cardCambiarFoto, FotoPerfilActivity::class.java)
         abrirAlTocar(R.id.cardControlNotificaciones, ConfigNotificacionesActivity::class.java)
         abrirAlTocar(R.id.cardResumenSemanal, ResumenSemanalActivity::class.java)
@@ -40,7 +41,7 @@ class PerfilActivity : AppCompatActivity() {
         findViewById<View?>(R.id.cardActivador)?.setOnClickListener {
             startActivity(Intent(this, ActivadorActivity::class.java))
         }
-        findViewById<View?>(R.id.cardGuiaInicio)?.setOnClickListener { mostrarGuiaDeInicio(this, siempre = true) }
+        findViewById<View?>(R.id.cardGuiaInicio)?.setOnClickListener { startActivity(android.content.Intent(this, AyudaSensorActivity::class.java)) }
         findViewById<View>(R.id.cardCerrarSesion).setOnClickListener { confirmarCierreDeSesion() }
 
         lifecycleScope.launch {
@@ -54,10 +55,10 @@ class PerfilActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         findViewById<TextView>(R.id.tvNombreUsuario).text = ajustes.nombreUsuario
-        findViewById<TextView>(R.id.tvRolUsuario).text =
-            if (ajustes.config.value.rol == Rol.NODO_SENSOR) "Mide en la casa (sensor simulado)" else "Vigila la casa (familiar)"
+        findViewById<TextView>(R.id.tvRolUsuario).text = ajustes.correoUsuario
         val posicion = ajustes.colorAvatar.coerceIn(0, ColoresAvatar.lista.size - 1)
         findViewById<CardView>(R.id.cardAvatar).setCardBackgroundColor(ColoresAvatar.lista[posicion])
+        findViewById<TextView>(R.id.tvInicialesPerfil).text = com.example.pulsehome.model.iniciales(ajustes.nombreUsuario)
     }
 
     private fun abrirAlTocar(vistaId: Int, destino: Class<*>) {

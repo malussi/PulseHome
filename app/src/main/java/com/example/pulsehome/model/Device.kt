@@ -5,62 +5,54 @@ enum class ConnectionStatus {
     CONNECTED, DISCONNECTED
 }
 
-// Tipo de dispositivo que muestra PulseHome.
+// Tipo de dispositivo que muestra PulseHome. Hoy solo hay nodos sensores (Arduino/ESP32 con
+// temperatura, humedad y gas); cada uno se instala en una habitación.
 enum class DeviceKind {
-    SENSOR_NODE,   // Nodo sensor ESP32 (DHT22 y MQ-2) en la casa del adulto mayor
-    CENTRAL_NODE,  // Nodo central ESP32 en la casa del familiar
-    PHONE          // Celular con la app instalada
+    SENSOR_NODE
 }
 
-// Variables que mide el nodo sensor.
+// Configuración de un dispositivo, en users/{uid}/devices/{id}/config.
+//  - alarmaActiva: la escribe el Arduino después de ejecutar una orden de la app.
+//  - zona y limites: son ajustes de la persona. Los escribe la app y el Arduino los lee.
+data class ConfigDispositivo(
+    val alarmaActiva: Boolean = false,
+    val zona: Zona? = null,
+    val limites: LimitesAlerta = LimitesAlerta.POR_DEFECTO
+) {
+    val umbralGasPorcentaje: Int get() = limites.gasAlertaPorcentaje
+}
+
+// Variables que mide cada dispositivo.
 enum class SensorVariable(val label: String) {
     TEMPERATURE("Temperatura"),
     HUMIDITY("Humedad"),
     GAS("Gas")
 }
 
-// Estado de una variable para pintar la tarjeta: verde, roja o gris.
+// Estado de una variable para pintar la tarjeta: verde, amarilla (aviso), roja o gris.
 enum class SensorStatus {
-    NORMAL, ALERT, OFFLINE
+    NORMAL, WARNING, ALERT, OFFLINE
 }
 
 data class SensorReading(
     val temperatureCelsius: Double,
     val relativeHumidity: Double,
     val gasPercent: Double,
-    val measuredAtMillis: Long
+    val measuredAtMillis: Long,
+    // Intensidad de la señal Wi-Fi del sensor en dBm (por ejemplo -58). Es opcional: un sensor que no la envía deja null.
+    val wifiDbm: Int? = null,
+    // false cuando el sensor de gas no manda señal (cable suelto o sin corriente). Sin este dato se asume true.
+    val gasSensorOk: Boolean = true
 ) {
-    // Programar los rangos de medición. Un solo lugar para cambiar los umbrales.
-    companion object {
-        const val TEMPERATURE_MIN_CELSIUS = 15.0
-        const val TEMPERATURE_MAX_CELSIUS = 30.0
-        const val HUMIDITY_MIN_PERCENT = 30.0
-        // Gas como % del límite inferior de explosividad (%LEL). Alarma baja: 20 %.
-        const val GAS_MAX_PERCENT = 20.0
+    // Nivel de una variable según los límites del dispositivo.
+    fun nivel(variable: SensorVariable, limites: LimitesAlerta): NivelAlerta = limites.nivelDe(variable, this)
 
-        // Umbral vigente. Parte en GAS_MAX_PERCENT y cambia cuando el monitor envía el comando
-        // "umbral_gas" y el nodo lo confirma (pantalla Activador).
-        @Volatile
-        var gasMaxPercent: Double = GAS_MAX_PERCENT
-    }
+    // Una variable en alerta (roja). Los avisos amarillos no cuentan como alerta.
+    fun isOutOfRange(variable: SensorVariable, limites: LimitesAlerta): Boolean =
+        nivel(variable, limites) == NivelAlerta.ALERTA
 
-    val isTemperatureOutOfRange: Boolean
-        get() = temperatureCelsius !in TEMPERATURE_MIN_CELSIUS..TEMPERATURE_MAX_CELSIUS
-
-    val isHumidityOutOfRange: Boolean
-        get() = relativeHumidity < HUMIDITY_MIN_PERCENT
-
-    val isGasOutOfRange: Boolean
-        get() = gasPercent > gasMaxPercent
-
-    val isOutsideDemoRange: Boolean
-        get() = isTemperatureOutOfRange || isHumidityOutOfRange || isGasOutOfRange
-
-    fun isOutOfRange(variable: SensorVariable): Boolean = when (variable) {
-        SensorVariable.TEMPERATURE -> isTemperatureOutOfRange
-        SensorVariable.HUMIDITY -> isHumidityOutOfRange
-        SensorVariable.GAS -> isGasOutOfRange
-    }
+    fun isOutsideRange(limites: LimitesAlerta): Boolean =
+        SensorVariable.entries.any { isOutOfRange(it, limites) }
 
     fun valueOf(variable: SensorVariable): Double = when (variable) {
         SensorVariable.TEMPERATURE -> temperatureCelsius
@@ -75,16 +67,28 @@ data class Device(
     val location: String,
     val connection: ConnectionStatus,
     val kind: DeviceKind = DeviceKind.SENSOR_NODE,
-    val reading: SensorReading? = null
+    val reading: SensorReading? = null,
+    val config: ConfigDispositivo = ConfigDispositivo()
 ) {
+    val limites: LimitesAlerta get() = config.limites
+
     val hasCurrentAlert: Boolean
         get() = connection == ConnectionStatus.CONNECTED &&
-                reading?.isOutsideDemoRange == true
+                reading?.isOutsideRange(limites) == true
+
+    // Alguna variable en aviso (amarillo) y ninguna en alerta.
+    val hasCurrentWarning: Boolean
+        get() = connection == ConnectionStatus.CONNECTED && !hasCurrentAlert &&
+                reading != null && (!reading.gasSensorOk ||
+                    SensorVariable.entries.any { reading.nivel(it, limites) == NivelAlerta.AVISO })
 
     // Estado de una variable concreta: sirve para las tarjetas de Inicio y de Detalle.
     fun statusOf(variable: SensorVariable): SensorStatus = when {
         connection != ConnectionStatus.CONNECTED || reading == null -> SensorStatus.OFFLINE
-        reading.isOutOfRange(variable) -> SensorStatus.ALERT
-        else -> SensorStatus.NORMAL
+        else -> when (reading.nivel(variable, limites)) {
+            NivelAlerta.ALERTA -> SensorStatus.ALERT
+            NivelAlerta.AVISO -> SensorStatus.WARNING
+            NivelAlerta.NORMAL -> SensorStatus.NORMAL
+        }
     }
 }

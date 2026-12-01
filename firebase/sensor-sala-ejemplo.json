@@ -1,0 +1,25 @@
+{
+  "connected": true,
+  "reading": {
+    "temperatureCelsius": 24.5,
+    "relativeHumidity": 48,
+    "gasPercent": 6,
+    "measuredAtMillis": 1795555334200,
+    "source": "consola"
+  },
+  "config": {
+    "alarmActive": false,
+    "gasThresholdPercent": 10,
+    "zone": "centro",
+    "limits": {
+      "tempWarnMin": 18,
+      "tempWarnMax": 27,
+      "tempAlertMin": 16,
+      "tempAlertMax": 30,
+      "humWarnMin": 30,
+      "humWarnMax": 60,
+      "humAlertMin": 25,
+      "humAlertMax": 70
+    }
+  }
+}

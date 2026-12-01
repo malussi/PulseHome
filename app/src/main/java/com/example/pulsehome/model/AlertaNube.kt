@@ -52,7 +52,7 @@ fun combinarAlertas(sesion: List<AlertEvent>, guardadas: List<AlertEvent>, max: 
         .take(max)
 
 // Límite de escrituras: cada tipo de alerta se guarda en la nube como máximo una vez cada
-// INTERVALO_GUARDADO_MS. El simulador genera alertas cada pocos segundos y el plan gratuito de
+// INTERVALO_GUARDADO_MS. Un sensor que oscila puede generar alertas cada pocos segundos y el plan gratuito de
 // Firebase tiene un tope diario de escrituras. En pantalla se siguen mostrando todas.
 const val INTERVALO_GUARDADO_MS = 5 * 60 * 1000L
 

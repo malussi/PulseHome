@@ -7,44 +7,70 @@ import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.pulsehome.data.Ajustes
-import com.example.pulsehome.data.AlarmaSonora
-import com.example.pulsehome.data.AvisosLocales
 import com.example.pulsehome.data.AlertasFirestore
+import com.example.pulsehome.data.AvisosLocales
+import com.example.pulsehome.data.BorradoDatos
+import com.example.pulsehome.data.ComandosRtdb
+import com.example.pulsehome.data.ConfiguracionRtdb
 import com.example.pulsehome.data.CuentaRepositorio
-import com.example.pulsehome.data.FakeDeviceRepository
-import com.example.pulsehome.data.SesionHogar
-import com.example.pulsehome.model.Rol
+import com.example.pulsehome.data.DevicesRepository
+import com.example.pulsehome.data.DispositivosRtdb
+import com.example.pulsehome.data.HistorialRtdb
+import com.example.pulsehome.data.conexionBase
 import com.example.pulsehome.model.SensorVariable
 import com.example.pulsehome.ui.viewModel.DevicesViewModel
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.flow.combine
+import com.google.firebase.database.FirebaseDatabase
+import com.google.firebase.firestore.FirebaseFirestore
 
 // La aplicación guarda UN solo DevicesViewModel para que todas las pantallas
 // (Inicio, detalles, historial...) vean los mismos datos y el mismo historial de alertas.
-// También guarda la SesionHogar, que mantiene la conexión MQTT mientras la app esté abierta.
+// Todos los datos vienen de Firebase: Firestore (datos estáticos), Realtime Database (datos dinámicos
+// que escribe el Arduino) y Authentication (sesión). La app no genera lecturas.
 class PulseHomeApp : Application(), ViewModelStoreOwner {
 
     override val viewModelStore = ViewModelStore()
-
-    private val scopeApp = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     val ajustes: Ajustes by lazy { Ajustes(this) }
 
     private val avisos: AvisosLocales by lazy { AvisosLocales(this) }
 
-    // Lo llaman las pantallas cuando el sensor está conectado, para borrar el aviso viejo de "sin conexión".
+    // Lo llaman las pantallas cuando el dispositivo está conectado, para borrar el aviso viejo de "sin conexión".
     fun quitarAvisoNodoSinConexion() = avisos.quitarNodoSinConexion()
-
-    // Fuente de los datos simulados del nodo sensor (no usa hardware).
-    private val simulador = FakeDeviceRepository()
 
     // Inicio de sesión y perfil en Firebase.
     val cuenta: CuentaRepositorio by lazy { CuentaRepositorio() }
 
-    val sesion: SesionHogar by lazy {
-        SesionHogar(scopeApp, ajustes, simulador, autenticado = cuenta.sesionLista)
+    // Realtime Database. Usa la URL de firebase_config.xml y, si está vacía, la de google-services.json.
+    // Se activa la persistencia en disco: es el almacenamiento temporal local. Lo que se escribe sin
+    // conexión queda guardado en el celular y se envía solo al volver internet. Debe activarse antes
+    // de cualquier otro uso de la base, por eso va aquí, justo después de obtener la instancia.
+    val baseDeDatos: FirebaseDatabase by lazy {
+        val url = getString(R.string.firebase_database_url).trim()
+        val base = if (url.startsWith("https://")) FirebaseDatabase.getInstance(url) else FirebaseDatabase.getInstance()
+        try {
+            base.setPersistenceEnabled(true)
+        } catch (e: Exception) {
+            // Ya se había usado la base en este proceso: sigue funcionando, sin la caché en disco.
+        }
+        base
+    }
+
+    // Órdenes hacia los dispositivos (alarma, umbral de gas) por la Realtime Database.
+    val comandos: ComandosRtdb by lazy { ComandosRtdb(baseDeDatos) { cuenta.uidActual } }
+
+    // Borrado de dispositivos y de todos los datos de la cuenta, desde la app.
+    val borrado: BorradoDatos by lazy {
+        BorradoDatos(FirebaseFirestore.getInstance(), baseDeDatos) { cuenta.uidActual }
+    }
+
+    // Últimas lecturas guardadas en el historial, para el gráfico de las pantallas de detalle.
+    val historial: HistorialRtdb by lazy { HistorialRtdb(baseDeDatos) { cuenta.uidActual } }
+
+    // Zona y límites de alerta de cada dispositivo (los escribe la persona, el Arduino los lee).
+    val configuracion: ConfiguracionRtdb by lazy { ConfiguracionRtdb(baseDeDatos) { cuenta.uidActual } }
+
+    private val dispositivos: DevicesRepository by lazy {
+        DispositivosRtdb(FirebaseFirestore.getInstance(), baseDeDatos, cuenta.sesionLista) { cuenta.uidActual }
     }
 
     val devicesViewModel: DevicesViewModel
@@ -53,20 +79,28 @@ class PulseHomeApp : Application(), ViewModelStoreOwner {
     private val fabrica = viewModelFactory {
         initializer {
             DevicesViewModel(
-                sesion, AlertasFirestore(cuenta),
-                debeGuardar = { ajustes.config.value.rol == Rol.MONITOR },
-                // Solo el monitor recibe la notificación, y solo de las variables que no silenció.
+                dispositivos, AlertasFirestore(cuenta),
+                // El aviso llega solo de las variables que el usuario no silenció.
                 alAlertaSostenida = { aviso ->
-                    // Un aviso crítico (posible incendio) llega aunque se hayan silenciado las alertas.
-                    if (ajustes.config.value.rol == Rol.MONITOR &&
-                        (aviso.critica || ajustes.prefsNotificacion.permite(aviso.variable))
-                    ) avisos.mostrar(aviso)
+                    // Un aviso crítico (posible incendio) y el gas llegan aunque se hayan silenciado o pausado las alertas.
+                    val esSeguridad = aviso.critica || aviso.variable == SensorVariable.GAS
+                    val pausado = ajustes.avisosPausados() && !esSeguridad
+                    if (!pausado && (aviso.critica || ajustes.prefsNotificacion.permite(aviso.variable))) avisos.mostrar(aviso)
+                },
+                // Un salto imposible casi siempre es falla del sensor. El de gas es seguridad y no se pausa.
+                alCambioBrusco = { alerta ->
+                    val esSeguridad = alerta.variable == SensorVariable.GAS
+                    if (esSeguridad || (!ajustes.avisosPausados() && ajustes.prefsNotificacion.permite(alerta.variable))) {
+                        avisos.mostrarCambioBrusco(alerta)
+                    }
+                },
+                alVolverANormal = { variable ->
+                    if (!ajustes.avisosPausados() && ajustes.prefsNotificacion.permite(variable)) avisos.mostrarNormalidad(variable)
                 },
                 tiemposAviso = { SensorVariable.entries.associateWith { ajustes.tiempoAviso(it) } },
                 esperaNodo = { ajustes.tiempoAvisoNodo() },
-                alNodoSinConexion = { duracion ->
-                    if (ajustes.config.value.rol == Rol.MONITOR) avisos.mostrarNodoSinConexion(duracion)
-                }
+                alNodoSinConexion = { duracion -> avisos.mostrarNodoSinConexion(duracion) },
+                red = conexionBase(baseDeDatos)
             )
         }
     }
@@ -80,15 +114,5 @@ class PulseHomeApp : Application(), ViewModelStoreOwner {
         cuenta.cerrarSesion()
         ajustes.limpiarCuenta()
         reiniciarViewModel()
-    }
-
-    override fun onCreate() {
-        super.onCreate()
-        sesion.iniciar()
-        // El celular con rol nodo hace sonar la alarma mientras esté activa.
-        AlarmaSonora.iniciar(
-            scopeApp,
-            combine(sesion.actuadores, ajustes.config) { a, c -> a.alarmaActiva && c.rol == Rol.NODO_SENSOR }
-        )
     }
 }

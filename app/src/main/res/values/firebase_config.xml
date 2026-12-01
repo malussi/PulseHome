@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- URL HTTPS de la Realtime Database, sin /users ni .json.
+         Si queda vacía, la app usa la URL que trae google-services.json. -->
+    <string name="firebase_database_url" translatable="false">https://pulsehome-b39bd-default-rtdb.firebaseio.com</string>
+</resources>

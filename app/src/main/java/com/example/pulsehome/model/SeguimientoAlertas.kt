@@ -12,8 +12,7 @@ data class AlertaSostenida(
 
 // Cuánto tiempo seguido debe estar fuera de rango cada variable antes de notificar al monitor.
 // Una lectura mala aislada no avisa: si el problema sigue pasados unos minutos, el familiar puede
-// llamar a la casa. En la versión simulada los tiempos son cortos para poder mostrarlo en clase;
-// con sensores reales se usan los valores largos. Se cambian aquí, en un solo lugar.
+// llamar a la casa. Cada persona puede cambiar estos tiempos en Control de notificaciones.
 object PoliticaAvisos {
     // Desde esta temperatura se avisa de inmediato: puede ser un incendio. (El DHT22 mide hasta 80 °C;
     // algunos sensores baratos solo llegan a 50 °C.)
@@ -22,22 +21,16 @@ object PoliticaAvisos {
     // Opciones que puede elegir el usuario en Control de notificaciones (0 = al instante).
     val OPCIONES_MS = listOf(0L, 30_000L, 60_000L, 120_000L, 300_000L, 600_000L, 900_000L)
 
-    private const val SEGUNDO = 1_000L
     private const val MINUTO = 60_000L
 
-    // Cuánto debe estar el nodo sin conexión antes de avisar al monitor.
-    fun esperaNodo(simulado: Boolean = Modo.DATOS_SIMULADOS): Long = if (simulado) 30 * SEGUNDO else 3 * MINUTO
+    // Cuánto debe estar el dispositivo sin conexión antes de avisar al familiar.
+    fun esperaNodo(): Long = 3 * MINUTO
 
-    fun tiempos(simulado: Boolean = Modo.DATOS_SIMULADOS): Map<SensorVariable, Long> =
-        if (simulado) mapOf(
-            SensorVariable.GAS to 15 * SEGUNDO,
-            SensorVariable.TEMPERATURE to 20 * SEGUNDO,
-            SensorVariable.HUMIDITY to 20 * SEGUNDO
-        ) else mapOf(
-            SensorVariable.GAS to 2 * MINUTO,
-            SensorVariable.TEMPERATURE to 5 * MINUTO,
-            SensorVariable.HUMIDITY to 10 * MINUTO
-        )
+    fun tiempos(): Map<SensorVariable, Long> = mapOf(
+        SensorVariable.GAS to 2 * MINUTO,
+        SensorVariable.TEMPERATURE to 5 * MINUTO,
+        SensorVariable.HUMIDITY to 10 * MINUTO
+    )
 }
 
 // Lleva la cuenta de cuánto lleva cada variable fuera de rango. Entrega cada aviso una sola vez por
@@ -49,13 +42,20 @@ class SeguimientoAlertas(private val tiempos: () -> Map<SensorVariable, Long> = 
     private val avisadas = HashSet<SensorVariable>()
     private var criticaAvisada = false
 
+    // Variables que acaban de volver a la normalidad después de haber avisado (en la última llamada a actualizar).
+    // Sirve para decirle a la persona "Gas volvió a la normalidad" y no dejar el aviso viejo colgado.
+    var recuperadas: List<SensorVariable> = emptyList()
+        private set
+
     // "lectura" es la última del nodo, o null si el nodo está desconectado.
-    fun actualizar(lectura: SensorReading?): List<AlertaSostenida> {
+    fun actualizar(lectura: SensorReading?, limites: LimitesAlerta = LimitesAlerta.POR_DEFECTO): List<AlertaSostenida> {
+        recuperadas = emptyList()
         if (lectura == null) {
             desde.clear(); avisadas.clear(); criticaAvisada = false
             return emptyList()
         }
         val avisos = mutableListOf<AlertaSostenida>()
+        val vueltas = mutableListOf<SensorVariable>()
         val esperas = tiempos()
         if (lectura.temperatureCelsius < PoliticaAvisos.TEMPERATURA_CRITICA) {
             criticaAvisada = false
@@ -65,8 +65,9 @@ class SeguimientoAlertas(private val tiempos: () -> Map<SensorVariable, Long> = 
             avisos += AlertaSostenida(SensorVariable.TEMPERATURE, lectura.temperatureCelsius, 0L, critica = true)
         }
         for (variable in SensorVariable.entries) {
-            if (!lectura.isOutOfRange(variable)) {
-                desde.remove(variable); avisadas.remove(variable)
+            if (!lectura.isOutOfRange(variable, limites)) {
+                desde.remove(variable)
+                if (avisadas.remove(variable)) vueltas += variable
                 continue
             }
             val inicio = desde.getOrPut(variable) { lectura.measuredAtMillis }
@@ -76,6 +77,7 @@ class SeguimientoAlertas(private val tiempos: () -> Map<SensorVariable, Long> = 
                 avisos += AlertaSostenida(variable, lectura.valueOf(variable), duracion)
             }
         }
+        recuperadas = vueltas
         return avisos
     }
 }

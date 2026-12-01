@@ -65,15 +65,23 @@
                 android:id="@+id/tvAyuda"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="0dp"
-                android:text="Elige de qué variables quieres ver alertas en Historial, Notificaciones y en el resumen."
+                android:text="Activa las variables de las que quieres recibir avisos y elige cuánto esperar antes de la notificación."
                 android:textColor="@color/ph_texto_secundario"
                 android:textSize="14sp" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:layout_marginBottom="8dp"
+                android:text="Variables"
+                android:textColor="@color/ph_texto"
+                android:textSize="16sp"
+                android:textStyle="bold" />
 
             <androidx.cardview.widget.CardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
                 android:layout_marginBottom="12dp"
                 app:cardBackgroundColor="@color/ph_superficie"
                 app:cardCornerRadius="16dp"
@@ -83,13 +91,15 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    android:padding="16dp">
+                    android:paddingTop="8dp"
+                    android:paddingBottom="8dp">
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:gravity="center_vertical"
-                        android:orientation="horizontal">
+                        android:orientation="horizontal"
+                        android:padding="16dp">
 
                         <LinearLayout
                             android:layout_width="0dp"
@@ -108,7 +118,7 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="Alertas por menos de 15 °C o más de 30 °C"
+                                android:text="Avisa cuando sale de los límites del dispositivo"
                                 android:textColor="@color/ph_texto_secundario"
                                 android:textSize="12sp" />
                         </LinearLayout>
@@ -120,13 +130,59 @@
                             android:checked="true" />
                     </LinearLayout>
 
+                    <!-- Línea divisoria -->
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginStart="16dp"
+                        android:layout_marginEnd="16dp"
+                        android:background="@color/ph_borde" />
+
+                    <!-- Fila para elegir cuánto esperar antes de avisar -->
+                    <LinearLayout
+                        android:id="@+id/filaTemperatura"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:background="?attr/selectableItemBackground"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center_vertical"
+                        android:minHeight="48dp"
+                        android:orientation="horizontal"
+                        android:paddingStart="16dp"
+                        android:paddingEnd="16dp">
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="Avisar después de"
+                            android:textColor="@color/ph_texto"
+                            android:textSize="14sp" />
+
+                        <TextView
+                            android:id="@+id/tvTiempoTemperatura"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:textColor="@color/ph_primario_claro"
+                            android:textSize="14sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:paddingStart="8dp"
+                            android:text="›"
+                            android:textColor="@color/ph_texto_secundario"
+                            android:textSize="20sp" />
+                    </LinearLayout>
+
                 </LinearLayout>
             </androidx.cardview.widget.CardView>
 
             <androidx.cardview.widget.CardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="0dp"
                 android:layout_marginBottom="12dp"
                 app:cardBackgroundColor="@color/ph_superficie"
                 app:cardCornerRadius="16dp"
@@ -136,13 +192,15 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    android:padding="16dp">
+                    android:paddingTop="8dp"
+                    android:paddingBottom="8dp">
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:gravity="center_vertical"
-                        android:orientation="horizontal">
+                        android:orientation="horizontal"
+                        android:padding="16dp">
 
                         <LinearLayout
                             android:layout_width="0dp"
@@ -161,7 +219,7 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="Alertas por menos de 30 %"
+                                android:text="Avisa cuando sale de los límites del dispositivo"
                                 android:textColor="@color/ph_texto_secundario"
                                 android:textSize="12sp" />
                         </LinearLayout>
@@ -173,13 +231,59 @@
                             android:checked="true" />
                     </LinearLayout>
 
+                    <!-- Línea divisoria -->
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginStart="16dp"
+                        android:layout_marginEnd="16dp"
+                        android:background="@color/ph_borde" />
+
+                    <!-- Fila para elegir cuánto esperar antes de avisar -->
+                    <LinearLayout
+                        android:id="@+id/filaHumedad"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:background="?attr/selectableItemBackground"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center_vertical"
+                        android:minHeight="48dp"
+                        android:orientation="horizontal"
+                        android:paddingStart="16dp"
+                        android:paddingEnd="16dp">
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="Avisar después de"
+                            android:textColor="@color/ph_texto"
+                            android:textSize="14sp" />
+
+                        <TextView
+                            android:id="@+id/tvTiempoHumedad"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:textColor="@color/ph_primario_claro"
+                            android:textSize="14sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:paddingStart="8dp"
+                            android:text="›"
+                            android:textColor="@color/ph_texto_secundario"
+                            android:textSize="20sp" />
+                    </LinearLayout>
+
                 </LinearLayout>
             </androidx.cardview.widget.CardView>
 
             <androidx.cardview.widget.CardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="0dp"
                 android:layout_marginBottom="12dp"
                 app:cardBackgroundColor="@color/ph_superficie"
                 app:cardCornerRadius="16dp"
@@ -189,13 +293,15 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    android:padding="16dp">
+                    android:paddingTop="8dp"
+                    android:paddingBottom="8dp">
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:gravity="center_vertical"
-                        android:orientation="horizontal">
+                        android:orientation="horizontal"
+                        android:padding="16dp">
 
                         <LinearLayout
                             android:layout_width="0dp"
@@ -214,7 +320,7 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="Alertas por gas sobre el nivel configurado"
+                                android:text="Avisa cuando supera el nivel de gas configurado"
                                 android:textColor="@color/ph_texto_secundario"
                                 android:textSize="12sp" />
                         </LinearLayout>
@@ -226,15 +332,137 @@
                             android:checked="true" />
                     </LinearLayout>
 
+                    <!-- Línea divisoria -->
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginStart="16dp"
+                        android:layout_marginEnd="16dp"
+                        android:background="@color/ph_borde" />
+
+                    <!-- Fila para elegir cuánto esperar antes de avisar -->
+                    <LinearLayout
+                        android:id="@+id/filaGas"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:background="?attr/selectableItemBackground"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center_vertical"
+                        android:minHeight="48dp"
+                        android:orientation="horizontal"
+                        android:paddingStart="16dp"
+                        android:paddingEnd="16dp">
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="Avisar después de"
+                            android:textColor="@color/ph_texto"
+                            android:textSize="14sp" />
+
+                        <TextView
+                            android:id="@+id/tvTiempoGas"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:textColor="@color/ph_primario_claro"
+                            android:textSize="14sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:paddingStart="8dp"
+                            android:text="›"
+                            android:textColor="@color/ph_texto_secundario"
+                            android:textSize="20sp" />
+                    </LinearLayout>
+
                 </LinearLayout>
             </androidx.cardview.widget.CardView>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:layout_marginBottom="8dp"
+                android:text="Conexión del sensor"
+                android:textColor="@color/ph_texto"
+                android:textSize="16sp"
+                android:textStyle="bold" />
+
+            <androidx.cardview.widget.CardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="16dp"
+                app:cardBackgroundColor="@color/ph_superficie"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="0dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:paddingTop="8dp"
+                    android:paddingBottom="8dp">
+
+                    <!-- Fila para elegir cuánto esperar antes de avisar -->
+                    <LinearLayout
+                        android:id="@+id/filaNodo"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:background="?attr/selectableItemBackground"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center_vertical"
+                        android:minHeight="48dp"
+                        android:orientation="horizontal"
+                        android:paddingStart="16dp"
+                        android:paddingEnd="16dp">
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="Avisar si el sensor está sin conexión"
+                            android:textColor="@color/ph_texto"
+                            android:textSize="14sp" />
+
+                        <TextView
+                            android:id="@+id/tvTiempoNodo"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:textColor="@color/ph_primario_claro"
+                            android:textSize="14sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:paddingStart="8dp"
+                            android:text="›"
+                            android:textColor="@color/ph_texto_secundario"
+                            android:textSize="20sp" />
+                    </LinearLayout>
+
+                </LinearLayout>
+            </androidx.cardview.widget.CardView>
+
+            <!-- Nota con las reglas que no se pueden cambiar -->
+            <TextView
+                android:id="@+id/tvNotaAvisos"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textColor="@color/ph_texto_secundario"
+                android:textSize="12sp" />
 
             <TextView
                 android:id="@+id/tvEstadoPrefs"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="0dp"
-                android:text="Los cambios se guardan al mover cada interruptor."
+                android:layout_marginTop="8dp"
+                android:text="Los cambios se guardan solos."
                 android:textColor="@color/ph_texto_secundario"
                 android:textSize="12sp" />
 

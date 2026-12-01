@@ -43,7 +43,7 @@
                 android:id="@+id/tvTituloPantalla"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Cambiar cuenta"
+                android:text="Editar cuenta"
                 android:textColor="@color/ph_texto"
                 android:textSize="24sp"
                 android:textStyle="bold" />
@@ -158,10 +158,24 @@
                 android:textSize="14sp" />
 
             <Button
-                android:id="@+id/btnEliminarCuenta"
+                android:id="@+id/btnBorrarDatos"
                 android:layout_width="match_parent"
                 android:layout_height="52dp"
                 android:layout_marginTop="24dp"
+                android:backgroundTint="@android:color/transparent"
+                android:text="Borrar mis datos"
+                android:textAllCaps="false"
+                android:textColor="@color/ph_alerta_texto"
+                android:textSize="16sp"
+                app:cornerRadius="12dp"
+                app:strokeColor="@color/ph_alerta_texto"
+                app:strokeWidth="1dp" />
+
+            <Button
+                android:id="@+id/btnEliminarCuenta"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:layout_marginTop="12dp"
                 android:backgroundTint="@android:color/transparent"
                 android:text="Eliminar cuenta y mis datos"
                 android:textAllCaps="false"

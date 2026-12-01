@@ -27,11 +27,25 @@ service cloud.firestore {
         && d.titulo is string && d.titulo.size() > 0 && d.titulo.size() <= 60;
     }
 
+    // Datos estáticos de un dispositivo: solo nombre y ubicación (la lectura va en la Realtime Database).
+    function dispositivoValido(d) {
+      return d.keys().hasOnly(['name', 'location'])
+        && d.name is string && d.name.size() > 0 && d.name.size() <= 60
+        && d.location is string && d.location.size() > 0 && d.location.size() <= 120;
+    }
+
     match /users/{uid} {
       allow read: if esDueno(uid);
       allow create, update: if esDueno(uid) && perfilValido(request.resource.data);
       // El dueño puede eliminar su perfil (función "Eliminar cuenta"); nadie más.
       allow delete: if esDueno(uid);
+
+      // Dispositivos del usuario (datos estáticos).
+      match /devices/{deviceId} {
+        allow read: if esDueno(uid);
+        allow create, update: if esDueno(uid) && dispositivoValido(request.resource.data);
+        allow delete: if esDueno(uid);
+      }
 
       // Historial de alertas: el dueño las lee y las crea con formato válido.
       // Nadie puede modificarlas. Solo el dueño puede borrarlas, y solo para eliminar su cuenta.

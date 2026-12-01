@@ -1,7 +1,6 @@
 package com.example.pulsehome.data
 
 import com.example.pulsehome.model.PerfilUsuario
-import com.example.pulsehome.model.Rol
 import com.example.pulsehome.model.esErrorDeCredencial
 import com.example.pulsehome.model.esNombreValido
 import com.example.pulsehome.model.mensajeDeErrorAuth
@@ -10,6 +9,7 @@ import com.example.pulsehome.model.perfilDesdeMapa
 import com.google.android.gms.tasks.Task
 import com.google.firebase.FirebaseNetworkException
 import com.google.firebase.FirebaseTooManyRequestsException
+import com.google.firebase.auth.AuthCredential
 import com.google.firebase.auth.EmailAuthProvider
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseAuthInvalidUserException
@@ -53,8 +53,7 @@ class CuentaRepositorio {
 
     private val _sesionLista = MutableStateFlow(auth.currentUser != null)
 
-    // true cuando hay sesión y el perfil (rol y código de hogar) ya se copió al celular.
-    // La conexión MQTT espera a este valor para abrirse una sola vez con la configuración correcta.
+    // true cuando hay sesión y el perfil ya se copió al celular. La lectura de dispositivos espera a este valor.
     val sesionLista: StateFlow<Boolean> = _sesionLista
 
     // Lo llaman Login y Registro después de aplicar el perfil.
@@ -79,6 +78,13 @@ class CuentaRepositorio {
     val correo: String get() = auth.currentUser?.email ?: ""
     val nombreEnAuth: String get() = auth.currentUser?.displayName ?: ""
 
+    // true si la cuenta entra solo con Google (no tiene contraseña propia).
+    val usaSoloGoogle: Boolean
+        get() {
+            val proveedores = auth.currentUser?.providerData?.map { it.providerId }.orEmpty()
+            return "google.com" in proveedores && "password" !in proveedores
+        }
+
     // ---------- Cuenta ----------
 
     suspend fun registrar(perfil: PerfilUsuario, contrasena: String): ResultadoOp = operar {
@@ -100,6 +106,14 @@ class CuentaRepositorio {
 
     suspend fun ingresar(correo: String, contrasena: String): ResultadoOp = operar {
         auth.signInWithEmailAndPassword(correo, contrasena).esperar()
+    }
+
+    // Entra con la credencial que entregó Google. Si la cuenta es nueva, crea su perfil.
+    suspend fun ingresarConGoogle(credencial: AuthCredential): ResultadoOp = operar {
+        val usuario = auth.signInWithCredential(credencial).esperar().user
+            ?: throw IllegalStateException("Firebase no devolvió el usuario")
+        // El perfil es complementario: si falla, se vuelve a crear en el siguiente inicio de sesión.
+        runCatching { asegurarPerfil(usuario) }
     }
 
     // Firebase no avisa si el correo existe o no: el mensaje al usuario es siempre el mismo.
@@ -145,14 +159,29 @@ class CuentaRepositorio {
         }
     }
 
-    // Elimina la cuenta y todos sus datos: vuelve a pedir la contraseña, borra las alertas y el
-    // perfil de Firestore y por último la cuenta de Firebase Authentication.
-    suspend fun eliminarCuenta(contrasena: String): ResultadoOp = operar(
+    // Elimina la cuenta y todos sus datos: vuelve a pedir la contraseña, ejecuta "antes" (borra los
+    // dispositivos y sus lecturas), borra las alertas y el perfil de Firestore y por último la
+    // cuenta de Firebase Authentication.
+    suspend fun eliminarCuenta(contrasena: String, antes: suspend () -> Unit = {}): ResultadoOp = operar(
         mensajeCredencial = "La contraseña no es correcta"
     ) {
         val usuario = auth.currentUser ?: throw IllegalStateException("Sin sesión")
         val correo = usuario.email ?: throw IllegalStateException("Sin correo")
-        usuario.reauthenticate(EmailAuthProvider.getCredential(correo, contrasena)).esperar()
+        eliminarDatosYCuenta(usuario, EmailAuthProvider.getCredential(correo, contrasena), antes)
+    }
+
+    // Lo mismo para las cuentas que entran con Google: se confirma con una credencial nueva de Google.
+    suspend fun eliminarCuentaConGoogle(credencial: AuthCredential, antes: suspend () -> Unit = {}): ResultadoOp =
+        operar {
+            val usuario = auth.currentUser ?: throw IllegalStateException("Sin sesión")
+            eliminarDatosYCuenta(usuario, credencial, antes)
+        }
+
+    private suspend fun eliminarDatosYCuenta(
+        usuario: FirebaseUser, credencial: AuthCredential, antes: suspend () -> Unit
+    ) {
+        usuario.reauthenticate(credencial).esperar()
+        antes()
         val perfil = db.collection(USUARIOS).document(usuario.uid)
         // Las alertas se borran en tandas (Firestore permite hasta 500 operaciones por lote).
         while (true) {
@@ -181,13 +210,15 @@ class CuentaRepositorio {
         }
     }
 
-    // Guarda el rol y el código de hogar en la nube. Es "mejor esfuerzo": si no hay red,
-    // la app sigue funcionando con los datos locales.
-    fun guardarHogar(rol: Rol, codigo: String) {
-        val usuario = auth.currentUser ?: return
-        alcance.launch {
-            runCatching { escribirPerfil(usuario, mapOf("rol" to rol.clave, "codigoHogar" to codigo)) }
-        }
+    // Crea el perfil de una cuenta nueva de Google (nombre y correo salen de la cuenta de Google).
+    private suspend fun asegurarPerfil(usuario: FirebaseUser) {
+        val ref = db.collection(USUARIOS).document(usuario.uid)
+        if (ref.get().esperar().exists()) return
+        val correo = (usuario.email ?: "").trim().lowercase()
+        val nombre = usuario.displayName?.trim()?.takeIf { esNombreValido(it) } ?: "Usuario"
+        ref.set(
+            mapOf<String, Any>("nombre" to nombre, "correo" to correo, "creadoEn" to FieldValue.serverTimestamp())
+        ).esperar()
     }
 
     // Actualiza campos del perfil. Si el documento todavía no existe (por ejemplo porque falló al

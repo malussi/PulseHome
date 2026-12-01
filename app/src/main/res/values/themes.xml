@@ -2,7 +2,18 @@
     <!-- Base application theme. -->
     <style name="Base.Theme.PulseHome" parent="Theme.Material3.DayNight.NoActionBar">
         <!-- Customize your light theme here. -->
-        <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
+        <item name="colorPrimary">@color/ph_primario</item>
+        <item name="colorOnPrimary">@android:color/white</item>
+        <!-- Fundido suave al cambiar de pantalla -->
+        <item name="android:windowAnimationStyle">@style/Animacion.PulseHome</item>
+    </style>
+
+    <!-- Transiciones entre pantallas: abrir y volver usan el mismo fundido -->
+    <style name="Animacion.PulseHome" parent="@android:style/Animation.Activity">
+        <item name="android:activityOpenEnterAnimation">@anim/transicion_entra</item>
+        <item name="android:activityOpenExitAnimation">@anim/transicion_sale</item>
+        <item name="android:activityCloseEnterAnimation">@anim/transicion_entra</item>
+        <item name="android:activityCloseExitAnimation">@anim/transicion_sale</item>
     </style>
 
     <style name="Theme.PulseHome" parent="Base.Theme.PulseHome" />

@@ -181,77 +181,6 @@
     </androidx.cardview.widget.CardView>
 
     <TextView
-        android:id="@+id/tvEtiquetaRol"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
-        android:text="¿Para qué usarás este celular?"
-        android:textColor="@color/ph_texto_secundario"
-        android:textSize="14sp" />
-
-    <RadioGroup
-        android:id="@+id/rgRol"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
-        android:orientation="vertical">
-
-        <RadioButton
-            android:id="@+id/rbRolMonitor"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:checked="true"
-            android:minHeight="48dp"
-            android:text="Vigilar la casa (familiar): ve los datos y envía órdenes"
-            android:textColor="@color/ph_texto"
-            android:textSize="14sp" />
-
-        <RadioButton
-            android:id="@+id/rbRolNodo"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:minHeight="48dp"
-            android:text="Medir en la casa (sensor simulado): genera los datos"
-            android:textColor="@color/ph_texto"
-            android:textSize="14sp" />
-    </RadioGroup>
-
-    <TextView
-        android:id="@+id/tvEtiquetaCodigo"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:text="Código de hogar: escribe el mismo en los dos celulares (si lo dejas vacío, se crea uno)"
-        android:textColor="@color/ph_texto_secundario"
-        android:textSize="14sp" />
-
-    <androidx.cardview.widget.CardView
-        android:id="@+id/cardCodigo"
-        android:layout_width="match_parent"
-        android:layout_height="52dp"
-        android:layout_marginTop="4dp"
-        app:cardBackgroundColor="@color/ph_superficie"
-        app:cardCornerRadius="12dp"
-        app:cardElevation="0dp">
-
-        <EditText
-            android:id="@+id/etCodigoHogar"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:background="@android:color/transparent"
-            android:hint="Si lo dejas vacío, se crea uno nuevo"
-            android:importantForAutofill="no"
-            android:inputType="textCapCharacters"
-            android:maxLength="32"
-            android:paddingStart="16dp"
-            android:paddingEnd="16dp"
-            android:textColor="@color/ph_texto"
-            android:textColorHint="@color/ph_texto_secundario"
-            android:textSize="16sp" />
-
-    </androidx.cardview.widget.CardView>
-
-    <TextView
         android:id="@+id/tvError"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -268,7 +197,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="16dp"
         android:gravity="center"
-        android:text="Al crear la cuenta se guardan tu nombre, tu correo y tu código de hogar. Las lecturas de los sensores no se guardan en el celular. Puedes eliminar tu cuenta y tus datos desde Perfil, en Editar cuenta."
+        android:text="Al crear la cuenta se guardan tu nombre y tu correo. Las lecturas de los sensores no se guardan en el celular. Puedes eliminar tu cuenta y tus datos desde Perfil, en Editar cuenta."
         android:textColor="@color/ph_texto_secundario"
         android:textSize="12sp" />
 

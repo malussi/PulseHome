@@ -1,8 +1,10 @@
 package com.example.pulsehome.ui.viewModel
 
+import com.example.pulsehome.model.LimitesAlerta
 import com.example.pulsehome.model.SensorReading
 import com.example.pulsehome.model.SensorStatus
 import com.example.pulsehome.model.SensorVariable
+import com.example.pulsehome.model.formatoNumero
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -29,20 +31,16 @@ fun formatNumber(
     SensorVariable.HUMIDITY, SensorVariable.GAS -> String.format(locale, "%.0f%%", value)
 }
 
-// Texto del límite de alerta que se muestra en el detalle de cada sensor.
-fun formatLimit(variable: SensorVariable, locale: Locale = Locale.getDefault()): String =
+// Texto del rango que se muestra en el detalle de cada sensor, con los límites del dispositivo.
+fun formatLimit(variable: SensorVariable, limites: LimitesAlerta = LimitesAlerta.POR_DEFECTO): String =
     when (variable) {
-        SensorVariable.TEMPERATURE -> String.format(
-            locale, "%.0f°C a %.0f°C",
-            SensorReading.TEMPERATURE_MIN_CELSIUS,
-            SensorReading.TEMPERATURE_MAX_CELSIUS
-        )
-        SensorVariable.HUMIDITY -> String.format(
-            locale, "%.0f%%", SensorReading.HUMIDITY_MIN_PERCENT
-        )
-        SensorVariable.GAS -> String.format(
-            locale, "%.0f%%", SensorReading.gasMaxPercent
-        )
+        SensorVariable.TEMPERATURE ->
+            "${formatoNumero(limites.tempAvisoMin)} a ${formatoNumero(limites.tempAvisoMax)} °C " +
+                "(alerta bajo ${formatoNumero(limites.tempAlertaMin)} o sobre ${formatoNumero(limites.tempAlertaMax)})"
+        SensorVariable.HUMIDITY ->
+            "${formatoNumero(limites.humAvisoMin)} a ${formatoNumero(limites.humAvisoMax)} % " +
+                "(alerta bajo ${formatoNumero(limites.humAlertaMin)} o sobre ${formatoNumero(limites.humAlertaMax)})"
+        SensorVariable.GAS -> "Alerta desde ${limites.gasAlertaPorcentaje} %"
     }
 
 fun formatTime(epochMillis: Long, locale: Locale = Locale.getDefault()): String =
@@ -60,13 +58,27 @@ fun timeAgo(measuredAtMillis: Long, nowMillis: Long): String {
 
 fun statusLabel(status: SensorStatus): String = when (status) {
     SensorStatus.NORMAL -> "Activo"
+    SensorStatus.WARNING -> "Aviso"
     SensorStatus.ALERT -> "En alerta"
     SensorStatus.OFFLINE -> "Sin conexión"
+}
+
+// El gas se dice con palabras: "Aire limpio" y "Gas detectado" se entienden mejor que un porcentaje.
+// Devuelve null para las demás variables o si el estado no cambia el texto habitual.
+fun textoGas(variable: SensorVariable, status: SensorStatus, reading: SensorReading?): String? {
+    if (variable != SensorVariable.GAS || reading == null || status == SensorStatus.OFFLINE) return null
+    return when {
+        !reading.gasSensorOk -> "Sin señal"
+        status == SensorStatus.ALERT -> "Gas detectado"
+        status == SensorStatus.NORMAL -> "Aire limpio"
+        else -> null
+    }
 }
 
 // Texto de la insignia de la tarjeta de lectura en las pantallas de detalle.
 fun badgeLabel(status: SensorStatus): String = when (status) {
     SensorStatus.NORMAL -> "Operativo"
+    SensorStatus.WARNING -> "Aviso"
     SensorStatus.ALERT -> "Alerta"
     SensorStatus.OFFLINE -> "Sin conexión"
 }
@@ -74,6 +86,7 @@ fun badgeLabel(status: SensorStatus): String = when (status) {
 // Texto de la etiqueta de cada tarjeta en la pantalla de Inicio (tvEstadoTemperatura, tvEstadoHumedad, tvEstadoGas).
 fun estadoLabel(status: SensorStatus): String = when (status) {
     SensorStatus.NORMAL -> "Normal"
+    SensorStatus.WARNING -> "Aviso"
     SensorStatus.ALERT -> "Alerta"
     SensorStatus.OFFLINE -> "Sin conexión"
 }

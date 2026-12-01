@@ -2,7 +2,6 @@ package com.example.pulsehome.model
 
 import com.example.pulsehome.ui.viewModel.withDevices
 import java.util.TimeZone
-import kotlin.random.Random
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -72,37 +71,6 @@ class VistasTest {
         assertEquals("?", iniciales("123"))
     }
 
-    // ---------- Dispositivos ----------
-    private fun disp(n: String, u: String = "Cocina") =
-        DispositivoPropio(generarIdDispositivo(Random(n.hashCode())), TipoDispositivo.SENSOR, n, u)
-
-    @Test fun dispositivosDanLaVuelta() {
-        val lista = listOf(disp("Sensor cocina"), disp("Sensor sala", "Pieza"))
-        assertEquals(lista, decodificarDispositivos(codificarDispositivos(lista)))
-        assertEquals(emptyList<DispositivoPropio>(), decodificarDispositivos(""))
-        assertEquals(emptyList<DispositivoPropio>(), decodificarDispositivos(null))
-    }
-
-    @Test fun decodificarIgnoraLineasMalas() {
-        val buena = disp("Sensor cocina")
-        val texto = codificarDispositivos(listOf(buena)) + "\nbasura\nd-XXXXXX|sensor|a|b\nd-abcdef|raro|Nombre|Lugar"
-        assertEquals(listOf(buena), decodificarDispositivos(texto))
-    }
-
-    @Test fun validacionDeNuevoDispositivo() {
-        assertNull(errorNuevoDispositivo("Sensor cocina", "Cocina", emptyList()))
-        assertNotNull(errorNuevoDispositivo("a|b", "Cocina", emptyList()))
-        assertNotNull(errorNuevoDispositivo("Sensor", "", emptyList()))
-        assertNotNull(errorNuevoDispositivo("<b>", "Cocina", emptyList()))
-        assertNotNull(errorNuevoDispositivo("sensor COCINA", "Cocina", listOf(disp("Sensor cocina"))))
-        val llena = (1..MAX_DISPOSITIVOS_PROPIOS).map { disp("Sensor $it") }
-        assertNotNull(errorNuevoDispositivo("Otro", "Cocina", llena))
-    }
-
-    @Test fun idsGeneradosSonValidos() {
-        repeat(100) { assertTrue(Regex("^d-[a-z0-9]{6}$").matches(generarIdDispositivo(Random(it)))) }
-    }
-
     // ---------- Alertas ----------
     private fun alerta(v: SensorVariable, ts: Long, t: String = "x") = AlertEvent(v, 1.0, ts, t)
     private val dia = 86_400_000L
@@ -155,20 +123,12 @@ class VistasTest {
     }
 }
 
-class RestriccionesNuevasTest {
+class ComandosTest {
     @org.junit.Test
-    fun escenarioAutomaticoEsValido() {
-        org.junit.Assert.assertTrue(valorDeComandoValido(TipoComando.ESCENARIO, "auto"))
-        org.junit.Assert.assertFalse(valorDeComandoValido(TipoComando.ESCENARIO, "cualquiera"))
-    }
-
-    @org.junit.Test
-    fun codigosDebilesSeRechazan() {
-        org.junit.Assert.assertTrue(esCodigoDebil("123456"))
-        org.junit.Assert.assertTrue(esCodigoDebil("AAAAAA"))
-        org.junit.Assert.assertFalse(esCodigoDebil("PH-K7M2QX"))
-        org.junit.Assert.assertNotNull(errorCodigoOpcional("123456"))
-        org.junit.Assert.assertNull(errorCodigoOpcional(""))
+    fun valoresDeComandosValidos() {
+        org.junit.Assert.assertTrue(valorDeComandoValido(TipoComando.ALARMA, "silence"))
+        org.junit.Assert.assertTrue(valorDeComandoValido(TipoComando.ALARMA, "activate"))
+        org.junit.Assert.assertFalse(valorDeComandoValido(TipoComando.ALARMA, "explotar"))
     }
 }
 
@@ -189,7 +149,7 @@ class ResumenLecturasTest {
         var estado = com.example.pulsehome.ui.viewModel.DevicesUiState()
         for (i in 1..30) {
             val l = SensorReading(24.0, 45.0, 8.0, 1_000L * i)
-            estado = estado.withDevices(com.example.pulsehome.data.dispositivosDelHogar(l, true, true))
+            estado = estado.withDevices(listOf(com.example.pulsehome.ui.dispositivo(lectura = l)))
         }
         org.junit.Assert.assertEquals(com.example.pulsehome.ui.viewModel.DevicesUiState.MAX_LECTURAS, estado.lecturas.size)
         org.junit.Assert.assertEquals(30_000L, estado.lecturas.last().measuredAtMillis)

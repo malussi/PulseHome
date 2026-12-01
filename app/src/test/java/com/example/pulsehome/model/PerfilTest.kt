@@ -9,12 +9,9 @@ import org.junit.Test
 class PerfilTest {
 
     @Test fun perfilDaLaVuelta() {
-        val p = PerfilUsuario("Nico Mellado", "n@correo.cl", Rol.NODO_SENSOR, "PH-7K3Q")
+        val p = PerfilUsuario("Nico Mellado", "n@correo.cl")
         assertEquals(p, perfilDesdeMapa(perfilAMapa(p)))
-        val sinHogar = PerfilUsuario("Nico Mellado", "n@correo.cl")
-        assertEquals(sinHogar, perfilDesdeMapa(perfilAMapa(sinHogar)))
-        assertFalse(sinHogar.hogarConfigurado)
-        assertTrue(p.hogarConfigurado)
+        assertEquals(mapOf("nombre" to "Nico Mellado", "correo" to "n@correo.cl"), perfilAMapa(p))
     }
 
     @Test fun documentoInvalidoSeDescarta() {
@@ -24,13 +21,13 @@ class PerfilTest {
         assertNull(perfilDesdeMapa(mapOf("nombre" to 123)))
     }
 
-    @Test fun camposMalosSeIgnoranSinRomperElPerfil() {
+    @Test fun camposDeUnPerfilAntiguoSeIgnoran() {
+        // Las cuentas creadas antes pueden traer rol y código de hogar: ya no se usan y no rompen el perfil.
         val p = perfilDesdeMapa(
             mapOf("nombre" to "Nico Mellado", "correo" to "malo", "rol" to "jefe", "codigoHogar" to "a/b#c"),
             correoRespaldo = "respaldo@correo.cl"
         )
-        assertEquals(PerfilUsuario("Nico Mellado", "respaldo@correo.cl", null, null), p)
-        assertFalse(p!!.hogarConfigurado)
+        assertEquals(PerfilUsuario("Nico Mellado", "respaldo@correo.cl"), p)
     }
 
     @Test fun mensajesDeErrorNoRevelanQueCorreosExisten() {
@@ -64,12 +61,7 @@ class PerfilTest {
         assertEquals(0, l.segundosRestantes(5)) // sigue sin bloquear: el éxito reinició la cuenta
     }
 
-    @Test fun codigoOpcionalYCorreoNormalizado() {
-        assertEquals(null, errorCodigoOpcional(""))
-        assertEquals(null, errorCodigoOpcional("  "))
-        assertEquals(null, errorCodigoOpcional("ph-ab12cd"))
-        assertTrue(errorCodigoOpcional("a/b") != null)
-        assertTrue(errorCodigoOpcional("corto") != null)
+    @Test fun correoNormalizado() {
         assertEquals("nico@usach.cl", normalizarCorreo("  Nico@Usach.CL "))
         assertTrue(esErrorDeCredencial("ERROR_INVALID_LOGIN_CREDENTIALS"))
         assertFalse(esErrorDeCredencial("ERROR_NETWORK_REQUEST_FAILED"))

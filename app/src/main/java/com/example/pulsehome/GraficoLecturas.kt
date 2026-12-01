@@ -22,13 +22,13 @@ class GraficoLecturas(contexto: Context) : View(contexto) {
         alpha = 70
     }
     private val pincelLinea = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = ContextCompat.getColor(contexto, R.color.ph_primario_claro)
+        color = ContextCompat.getColor(contexto, R.color.ph_primario)
         style = Paint.Style.STROKE
         strokeWidth = 2 * densidad
     }
     private val pincelPunto = Paint(Paint.ANTI_ALIAS_FLAG)
     private val pincelTexto = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = ContextCompat.getColor(contexto, R.color.ph_texto_secundario)
+        color = ContextCompat.getColor(contexto, R.color.ph_texto_oscuro_secundario)
         textSize = 11 * densidad
     }
 
@@ -68,7 +68,7 @@ class GraficoLecturas(contexto: Context) : View(contexto) {
         canvas.drawPath(camino, pincelLinea)
         datos.puntos.forEach { p ->
             pincelPunto.color = ContextCompat.getColor(
-                context, if (p.fuera) R.color.ph_alerta_texto else R.color.ph_primario_claro
+                context, if (p.fuera) R.color.ph_alerta else R.color.ph_primario
             )
             canvas.drawCircle(p.x, p.y, 3.5f * densidad, pincelPunto)
         }

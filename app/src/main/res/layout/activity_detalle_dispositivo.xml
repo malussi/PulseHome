@@ -112,7 +112,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
-                        android:text="Ubicación"
+                        android:text="Habitación"
                         android:textColor="@color/ph_texto_secundario"
                         android:textSize="12sp" />
 
@@ -178,6 +178,22 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
+                        android:text="Señal Wi-Fi del sensor"
+                        android:textColor="@color/ph_texto_secundario"
+                        android:textSize="12sp" />
+
+                    <TextView
+                        android:id="@+id/tvSenalWifi"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="-"
+                        android:textColor="@color/ph_texto"
+                        android:textSize="16sp" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
                         android:text="Identificador"
                         android:textColor="@color/ph_texto_secundario"
                         android:textSize="12sp" />
@@ -201,6 +217,20 @@
                 android:text=""
                 android:textColor="@color/ph_texto_secundario"
                 android:textSize="12sp" />
+
+            <Button
+                android:id="@+id/btnEliminarDispositivo"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:layout_marginTop="24dp"
+                android:backgroundTint="@android:color/transparent"
+                android:text="Eliminar dispositivo"
+                android:textAllCaps="false"
+                android:textColor="@color/ph_alerta_texto"
+                android:textSize="16sp"
+                app:cornerRadius="12dp"
+                app:strokeColor="@color/ph_alerta_texto"
+                app:strokeWidth="1dp" />
 
         </LinearLayout>
     </ScrollView>

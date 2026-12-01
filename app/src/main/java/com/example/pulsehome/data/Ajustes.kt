@@ -1,52 +1,15 @@
 package com.example.pulsehome.data
 
 import android.content.Context
-import com.example.pulsehome.model.DispositivoPropio
 import com.example.pulsehome.model.PerfilUsuario
 import com.example.pulsehome.model.PoliticaAvisos
 import com.example.pulsehome.model.PrefsNotificacion
 import com.example.pulsehome.model.SensorVariable
-import com.example.pulsehome.model.Rol
-import com.example.pulsehome.model.codificarDispositivos
-import com.example.pulsehome.model.decodificarDispositivos
-import com.example.pulsehome.model.esCodigoHogarValido
-import com.example.pulsehome.model.generarCodigoHogar
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
 
-// Configuración de este celular para la demostración: qué papel cumple y a qué hogar pertenece.
-data class ConfigHogar(val rol: Rol, val codigoHogar: String)
-
-// Guarda la configuración en el almacenamiento privado de la app (no se comparte con otras apps).
-// Más adelante el rol vendrá de la cuenta del usuario (Firebase).
+// Guarda las preferencias de este celular en el almacenamiento privado de la app (no se comparte con otras apps).
 class Ajustes(context: Context) {
     private val prefs = context.applicationContext
         .getSharedPreferences("pulsehome_ajustes", Context.MODE_PRIVATE)
-
-    private val _config = MutableStateFlow(leer())
-    val config: StateFlow<ConfigHogar> = _config
-
-    private fun leer(): ConfigHogar {
-        var codigo = prefs.getString(CLAVE_CODIGO, null)
-        if (codigo == null || !esCodigoHogarValido(codigo)) {
-            codigo = generarCodigoHogar()
-            prefs.edit().putString(CLAVE_CODIGO, codigo).apply()
-        }
-        return ConfigHogar(Rol.desdeClave(prefs.getString(CLAVE_ROL, null)), codigo)
-    }
-
-    fun guardarRol(rol: Rol) {
-        prefs.edit().putString(CLAVE_ROL, rol.clave).apply()
-        _config.value = _config.value.copy(rol = rol)
-    }
-
-    // Devuelve false si el código no cumple el formato (así nunca llega a un tema MQTT).
-    fun guardarCodigo(codigo: String): Boolean {
-        if (!esCodigoHogarValido(codigo)) return false
-        prefs.edit().putString(CLAVE_CODIGO, codigo).apply()
-        _config.value = _config.value.copy(codigoHogar = codigo)
-        return true
-    }
 
     // ---------- Perfil del usuario (datos locales; con Firebase vendrán de la cuenta) ----------
 
@@ -61,24 +24,14 @@ class Ajustes(context: Context) {
     }
 
     // Copia al celular los datos de la cuenta que llegaron desde la nube al iniciar sesión.
-    // El rol y el código de hogar solo se aplican si el perfil los trae.
     fun aplicarPerfil(perfil: PerfilUsuario) {
         guardarPerfil(perfil.nombre, perfil.correo)
-        if (perfil.hogarConfigurado) {
-            // Rol y código en una sola escritura: así la conexión MQTT se reinicia una vez.
-            prefs.edit()
-                .putString(CLAVE_ROL, perfil.rol!!.clave)
-                .putString(CLAVE_CODIGO, perfil.codigoHogar!!)
-                .apply()
-            _config.value = ConfigHogar(perfil.rol, perfil.codigoHogar)
-        }
     }
 
     // Al cerrar sesión se borra todo lo de la cuenta: otra persona que use el celular no ve
     // nombre, correo, dispositivos ni preferencias de la anterior.
     fun limpiarCuenta() {
         prefs.edit().clear().apply()
-        _config.value = leer()
     }
 
     // Posición del color elegido para el avatar (ver FotoPerfilActivity).
@@ -100,7 +53,33 @@ class Ajustes(context: Context) {
             .putBoolean(CLAVE_NOTIF_GAS, valor.gas)
             .apply()
 
-    // Cuánto debe estar una variable fuera de rango antes de notificar al monitor (ms).
+    // Última zona del país que la persona eligió al agregar un dispositivo (clave de Zona).
+    var zonaPreferida: String
+        get() = prefs.getString("zona_preferida", null) ?: ""
+        set(valor) = prefs.edit().putString("zona_preferida", valor).apply()
+
+    // Estación para la que la persona dijo "Ahora no" al aviso de cambio de estación de un dispositivo.
+    fun estacionDescartada(idDispositivo: String): String = prefs.getString("estacion_descartada_$idDispositivo", null) ?: ""
+
+    fun descartarEstacion(idDispositivo: String, estacion: String) {
+        prefs.edit().putString("estacion_descartada_$idDispositivo", estacion).apply()
+    }
+
+    // Pausa temporal de los avisos (hora en milisegundos hasta la que dura). 0 = sin pausa.
+    // Sirve, por ejemplo, para cocinar o ventilar sin recibir avisos. El gas y la temperatura crítica
+    // nunca se pausan (ver PulseHomeApp).
+    var avisosPausadosHasta: Long
+        get() = prefs.getLong("avisos_pausados_hasta", 0L)
+        set(valor) = prefs.edit().putLong("avisos_pausados_hasta", valor).apply()
+
+    // Duración que eligió la persona (60 o 240 minutos), para marcar el botón elegido.
+    var avisosPausadosMinutos: Int
+        get() = prefs.getInt("avisos_pausados_minutos", 0)
+        set(valor) = prefs.edit().putInt("avisos_pausados_minutos", valor).apply()
+
+    fun avisosPausados(ahoraMs: Long = System.currentTimeMillis()): Boolean = avisosPausadosHasta > ahoraMs
+
+    // Cuánto debe estar una variable fuera de rango antes de notificar al familiar (ms).
     // Si la persona no eligió nada se usa el valor de PoliticaAvisos.
     fun tiempoAviso(variable: SensorVariable): Long =
         prefs.getLong("aviso_ms_${variable.name}", PoliticaAvisos.tiempos()[variable] ?: 0L)
@@ -116,33 +95,13 @@ class Ajustes(context: Context) {
         if (ms in PoliticaAvisos.OPCIONES_MS || ms == PoliticaAvisos.tiempos()[variable]) prefs.edit().putLong("aviso_ms_${variable.name}", ms).apply()
     }
 
-    // ---------- Dispositivos agregados por el usuario ----------
-
-    fun dispositivosPropios(): List<DispositivoPropio> =
-        decodificarDispositivos(prefs.getString(CLAVE_DISPOSITIVOS, null))
-
-    fun agregarDispositivo(dispositivo: DispositivoPropio) {
-        guardarDispositivos(dispositivosPropios() + dispositivo)
-    }
-
-    fun eliminarDispositivo(id: String) {
-        guardarDispositivos(dispositivosPropios().filterNot { it.id == id })
-    }
-
-    private fun guardarDispositivos(lista: List<DispositivoPropio>) {
-        prefs.edit().putString(CLAVE_DISPOSITIVOS, codificarDispositivos(lista)).apply()
-    }
-
     companion object {
         const val NOMBRE_POR_DEFECTO = "Usuario"
-        private const val CLAVE_ROL = "rol"
-        private const val CLAVE_CODIGO = "codigo_hogar"
         private const val CLAVE_NOMBRE = "nombre"
         private const val CLAVE_CORREO = "correo"
         private const val CLAVE_AVATAR = "color_avatar"
         private const val CLAVE_NOTIF_TEMP = "notif_temperatura"
         private const val CLAVE_NOTIF_HUM = "notif_humedad"
         private const val CLAVE_NOTIF_GAS = "notif_gas"
-        private const val CLAVE_DISPOSITIVOS = "dispositivos_propios"
     }
 }
