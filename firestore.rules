@@ -3,11 +3,13 @@ rules_version = '2';
 // Reglas de seguridad de Cloud Firestore para PulseHome.
 // Cada usuario solo puede leer y escribir su propio perfil, y los datos del perfil se validan:
 // nadie puede guardar campos inesperados ni un código de hogar con símbolos raros.
+// Solo entran correos de proveedores comunes y el dominio de PulseHome.
 service cloud.firestore {
   match /databases/{database}/documents {
 
     function esDueno(uid) {
-      return request.auth != null && request.auth.uid == uid;
+      return request.auth != null && request.auth.uid == uid
+        && request.auth.token.email.matches('^[^@]+@(gmail\\.com|googlemail\\.com|outlook\\.com|outlook\\.cl|hotmail\\.com|hotmail\\.cl|live\\.com|live\\.cl|msn\\.com|yahoo\\.com|yahoo\\.es|ymail\\.com|icloud\\.com|me\\.com|proton\\.me|protonmail\\.com|inacapmail\\.cl|inacap\\.cl|pulsehome\\.cl)$');
     }
 
     function perfilValido(d) {
