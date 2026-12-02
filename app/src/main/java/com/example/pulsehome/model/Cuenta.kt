@@ -39,6 +39,22 @@ fun errorContrasena(contrasena: String): String? = when {
     else -> null
 }
 
+// Dominios de correo autorizados para crear una cuenta. Es la misma lista que usan las reglas de
+// Firebase (Realtime Database y Firestore): si se cambia aquí, hay que cambiarla también allá.
+val DOMINIOS_PERMITIDOS = setOf(
+    "gmail.com", "googlemail.com", "outlook.com", "outlook.cl", "hotmail.com", "hotmail.cl",
+    "live.com", "live.cl", "msn.com", "yahoo.com", "yahoo.es", "ymail.com", "icloud.com", "me.com",
+    "proton.me", "protonmail.com", "inacapmail.cl", "inacap.cl", "pulsehome.cl"
+)
+
+fun esDominioPermitido(correo: String): Boolean =
+    correo.trim().substringAfterLast('@', "").lowercase(java.util.Locale.ROOT) in DOMINIOS_PERMITIDOS
+
+// Se usa solo en el registro (no en el login, para no bloquear cuentas que ya existen).
+fun errorDominio(correo: String): String? =
+    if (esDominioPermitido(correo)) null
+    else "Ese correo no está autorizado. Usa Gmail, Outlook, Hotmail, Yahoo, iCloud o un correo de INACAP"
+
 fun errorRegistro(nombre: String, correo: String, contrasena: String, repetir: String): String? =
     errorNombre(nombre)
         ?: errorCorreo(correo)

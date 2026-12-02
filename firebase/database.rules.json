@@ -5,9 +5,9 @@
     "users": {
       "$uid": {
         "devices": {
-          ".read": "auth != null && auth.uid === $uid",
+          ".read": "auth != null && auth.uid === $uid && auth.token.email.matches(/^[^@]+@(gmail\\.com|googlemail\\.com|outlook\\.com|outlook\\.cl|hotmail\\.com|hotmail\\.cl|live\\.com|live\\.cl|msn\\.com|yahoo\\.com|yahoo\\.es|ymail\\.com|icloud\\.com|me\\.com|proton\\.me|protonmail\\.com|inacapmail\\.cl|inacap\\.cl|pulsehome\\.cl)$/)",
           "$deviceId": {
-            ".write": "auth != null && auth.uid === $uid",
+            ".write": "auth != null && auth.uid === $uid && auth.token.email.matches(/^[^@]+@(gmail\\.com|googlemail\\.com|outlook\\.com|outlook\\.cl|hotmail\\.com|hotmail\\.cl|live\\.com|live\\.cl|msn\\.com|yahoo\\.com|yahoo\\.es|ymail\\.com|icloud\\.com|me\\.com|proton\\.me|protonmail\\.com|inacapmail\\.cl|inacap\\.cl|pulsehome\\.cl)$/)",
             ".validate": "newData.hasChildren(['connected'])",
             "connected": {
               ".validate": "newData.isBoolean()"
@@ -88,11 +88,11 @@
           }
         },
         "history": {
-          ".read": "auth != null && auth.uid === $uid",
+          ".read": "auth != null && auth.uid === $uid && auth.token.email.matches(/^[^@]+@(gmail\\.com|googlemail\\.com|outlook\\.com|outlook\\.cl|hotmail\\.com|hotmail\\.cl|live\\.com|live\\.cl|msn\\.com|yahoo\\.com|yahoo\\.es|ymail\\.com|icloud\\.com|me\\.com|proton\\.me|protonmail\\.com|inacapmail\\.cl|inacap\\.cl|pulsehome\\.cl)$/)",
           "$deviceId": {
-            ".write": "auth != null && auth.uid === $uid && !newData.exists()",
+            ".write": "auth != null && auth.uid === $uid && auth.token.email.matches(/^[^@]+@(gmail\\.com|googlemail\\.com|outlook\\.com|outlook\\.cl|hotmail\\.com|hotmail\\.cl|live\\.com|live\\.cl|msn\\.com|yahoo\\.com|yahoo\\.es|ymail\\.com|icloud\\.com|me\\.com|proton\\.me|protonmail\\.com|inacapmail\\.cl|inacap\\.cl|pulsehome\\.cl)$/) && !newData.exists()",
             "$entryId": {
-              ".write": "auth != null && auth.uid === $uid && newData.exists() && !data.exists()",
+              ".write": "auth != null && auth.uid === $uid && auth.token.email.matches(/^[^@]+@(gmail\\.com|googlemail\\.com|outlook\\.com|outlook\\.cl|hotmail\\.com|hotmail\\.cl|live\\.com|live\\.cl|msn\\.com|yahoo\\.com|yahoo\\.es|ymail\\.com|icloud\\.com|me\\.com|proton\\.me|protonmail\\.com|inacapmail\\.cl|inacap\\.cl|pulsehome\\.cl)$/) && newData.exists() && !data.exists()",
               ".validate": "newData.hasChildren(['temperatureCelsius', 'relativeHumidity', 'measuredAtMillis'])",
               "temperatureCelsius": {
                 ".validate": "newData.isNumber() && newData.val() >= -40 && newData.val() <= 125"
@@ -116,11 +116,11 @@
           }
         },
         "commands": {
-          ".read": "auth != null && auth.uid === $uid",
+          ".read": "auth != null && auth.uid === $uid && auth.token.email.matches(/^[^@]+@(gmail\\.com|googlemail\\.com|outlook\\.com|outlook\\.cl|hotmail\\.com|hotmail\\.cl|live\\.com|live\\.cl|msn\\.com|yahoo\\.com|yahoo\\.es|ymail\\.com|icloud\\.com|me\\.com|proton\\.me|protonmail\\.com|inacapmail\\.cl|inacap\\.cl|pulsehome\\.cl)$/)",
           "$deviceId": {
-            ".write": "auth != null && auth.uid === $uid && !newData.exists()",
+            ".write": "auth != null && auth.uid === $uid && auth.token.email.matches(/^[^@]+@(gmail\\.com|googlemail\\.com|outlook\\.com|outlook\\.cl|hotmail\\.com|hotmail\\.cl|live\\.com|live\\.cl|msn\\.com|yahoo\\.com|yahoo\\.es|ymail\\.com|icloud\\.com|me\\.com|proton\\.me|protonmail\\.com|inacapmail\\.cl|inacap\\.cl|pulsehome\\.cl)$/) && !newData.exists()",
             "$commandId": {
-              ".write": "auth != null && auth.uid === $uid && (!data.exists() || !newData.exists())",
+              ".write": "auth != null && auth.uid === $uid && auth.token.email.matches(/^[^@]+@(gmail\\.com|googlemail\\.com|outlook\\.com|outlook\\.cl|hotmail\\.com|hotmail\\.cl|live\\.com|live\\.cl|msn\\.com|yahoo\\.com|yahoo\\.es|ymail\\.com|icloud\\.com|me\\.com|proton\\.me|protonmail\\.com|inacapmail\\.cl|inacap\\.cl|pulsehome\\.cl)$/) && (!data.exists() || !newData.exists())",
               ".validate": "newData.hasChildren(['type', 'value', 'requestedAtMillis'])",
               "type": {
                 ".validate": "newData.isString() && newData.val() === 'alarm'"

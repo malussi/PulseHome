@@ -8,6 +8,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import com.example.pulsehome.data.ResultadoOp
 import com.example.pulsehome.model.PerfilUsuario
+import com.example.pulsehome.model.errorDominio
 import com.example.pulsehome.model.errorRegistro
 import com.example.pulsehome.model.normalizarCorreo
 import kotlinx.coroutines.launch
@@ -28,10 +29,11 @@ class RegistroActivity : AppCompatActivity() {
 
         boton.setOnClickListener {
             mostrarError(R.id.tvError, null)
+            // Primero el formato del formulario y después que el dominio del correo esté autorizado.
             val error = errorRegistro(
                 nombre.text.toString(), correo.text.toString(),
                 contrasena.text.toString(), repetir.text.toString()
-            )
+            ) ?: errorDominio(correo.text.toString())
             if (error != null) {
                 mostrarError(R.id.tvError, error)
                 return@setOnClickListener
