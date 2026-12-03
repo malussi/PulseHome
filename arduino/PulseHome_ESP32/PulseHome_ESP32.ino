@@ -103,6 +103,23 @@ unsigned long ultimaConfig = 0;
 unsigned long ultimoHistorial = 0;
 bool historialIniciado = false;
 
+// Cola de lecturas pendientes (cache del historial).
+// Cada minuto se guarda un punto aca. Cuando hay internet se sube y se saca de la cola.
+// Si no hay internet, los puntos se quedan esperando con su hora real y se suben al volver.
+// Caben 180 puntos (3 horas). Si se llena, se borra el mas antiguo para guardar el nuevo.
+struct PuntoHistorial {
+  uint64_t medidoEn;    // hora de la medicion en milisegundos desde 1970
+  float temperatura;
+  float humedad;
+  int gas;
+};
+const int COLA_MAXIMA = 180;
+const int SUBIDAS_POR_CICLO = 5;   // cuantos puntos pendientes se suben cada vez, para no frenar el loop
+PuntoHistorial cola[COLA_MAXIMA];
+int colaInicio = 0;                // posicion del punto mas antiguo
+int colaCantidad = 0;              // cuantos puntos hay esperando
+int puntosPerdidos = 0;            // puntos borrados porque la cola se lleno
+
 // ---------------------------------------------------------------------
 // 4. FUNCIONES AUXILIARES
 // ---------------------------------------------------------------------
@@ -318,7 +335,63 @@ void actualizarSalidas() {
 // 8. COMUNICACION CON FIREBASE
 // ---------------------------------------------------------------------
 
-// Sube la lectura actual y la guarda en el historial
+// Guarda un punto del historial en la cola. Funciona con o sin internet.
+// La hora sale del reloj interno del ESP32, que sigue andando aunque se caiga el Wi-Fi.
+bool guardarPuntoEnCola() {
+  if (isnan(temperatura) || isnan(humedad)) return false;
+  if (!horaLista()) {
+    Serial.println("Sin hora de internet todavia, no se puede guardar el punto.");
+    return false;
+  }
+  if (colaCantidad == COLA_MAXIMA) {          // cola llena: se descarta el mas antiguo
+    colaInicio = (colaInicio + 1) % COLA_MAXIMA;
+    colaCantidad--;
+    puntosPerdidos++;
+  }
+  int pos = (colaInicio + colaCantidad) % COLA_MAXIMA;
+  cola[pos].medidoEn = ahoraMillis();
+  cola[pos].temperatura = temperatura;
+  cola[pos].humedad = humedad;
+  cola[pos].gas = gasPorcentaje;
+  colaCantidad++;
+  if (WiFi.status() != WL_CONNECTED || !sesionLista) {
+    Serial.printf("Sin conexion: lectura guardada en cola (%d pendientes)\n", colaCantidad);
+  }
+  return true;
+}
+
+// Sube los puntos pendientes, del mas antiguo al mas nuevo, con su hora original.
+// Si un envio falla, se detiene y reintenta en el siguiente ciclo. El punto sigue en la cola.
+void vaciarCola() {
+  if (colaCantidad == 0) return;
+  if (WiFi.status() != WL_CONNECTED || !sesionLista) return;
+  if (colaCantidad > 1) Serial.printf("Subiendo lecturas guardadas (%d pendientes)...\n", colaCantidad);
+  int subidos = 0;
+  while (colaCantidad > 0 && subidos < SUBIDAS_POR_CICLO) {
+    PuntoHistorial p = cola[colaInicio];
+    String cuerpo = "{\"temperatureCelsius\":" + String(p.temperatura, 1) +
+                    ",\"relativeHumidity\":" + String(p.humedad, 1) +
+                    ",\"gasPercent\":" + String(p.gas) +
+                    ",\"measuredAtMillis\":" + comoTexto(p.medidoEn) +
+                    ",\"source\":\"arduino\"}";
+    String respuesta;
+    int codigo = pedirDatabase("POST", "/users/" + uid + "/history/" + String(ID_DISPOSITIVO), cuerpo, respuesta);
+    if (codigo != 200) {
+      Serial.printf("No se pudo subir el historial (codigo %d). Quedan %d en cola.\n", codigo, colaCantidad);
+      return;
+    }
+    colaInicio = (colaInicio + 1) % COLA_MAXIMA;
+    colaCantidad--;
+    subidos++;
+  }
+  Serial.printf("Historial subido: %d. Pendientes: %d\n", subidos, colaCantidad);
+  if (colaCantidad == 0 && puntosPerdidos > 0) {
+    Serial.printf("Aviso: %d puntos antiguos se perdieron porque la cola se lleno.\n", puntosPerdidos);
+    puntosPerdidos = 0;
+  }
+}
+
+// Sube la lectura actual (el historial lo maneja la cola)
 void enviarLectura() {
   if (isnan(temperatura) || isnan(humedad)) {
     Serial.println("Sin lectura valida del DHT22, no se envia.");
@@ -341,18 +414,9 @@ void enviarLectura() {
   String respuesta;
   int codigo = pedirDatabase("PATCH", rutaDispositivo(), cuerpo, respuesta);
 
-  // POST crea una entrada nueva en el historial, una por minuto para no llenar la base
-  int codigoHistorial = 0;
-  if (!historialIniciado || millis() - ultimoHistorial >= CADA_HISTORIAL_MS) {
-    historialIniciado = true;
-    ultimoHistorial = millis();
-    String respuestaHistorial;
-    codigoHistorial = pedirDatabase("POST", "/users/" + uid + "/history/" + String(ID_DISPOSITIVO), lectura, respuestaHistorial);
-  }
-
-  Serial.printf("Temp: %.1f C | Hum: %.1f %% | Gas crudo: %d | Gas: %d %% | Alarma: %s | Firebase: %d | historial: %d\n",
+  Serial.printf("Temp: %.1f C | Hum: %.1f %% | Gas crudo: %d | Gas: %d %% | Alarma: %s | Firebase: %d | cola: %d\n",
                 temperatura, humedad, gasCrudo, gasPorcentaje,
-                alarmaActiva ? "SI" : "no", codigo, codigoHistorial);
+                alarmaActiva ? "SI" : "no", codigo, colaCantidad);
   if (!gasSensorOk) Serial.println("AVISO: el MQ-2 no manda senal. Revisa VCC, GND y el cable de AO.");
   if (codigo != 200) Serial.println(respuesta);
 }
@@ -508,10 +572,20 @@ void loop() {
   }
   actualizarSalidas();
 
+  // Un punto del historial por minuto. Se guarda en la cola aunque no haya internet.
+  // Si todavia no hay punto valido (sin hora o sin lectura), reintenta cada 5 segundos
+  if (ahora - ultimoHistorial >= (historialIniciado ? CADA_HISTORIAL_MS : 5000UL)) {
+    ultimoHistorial = ahora;
+    if (guardarPuntoEnCola()) historialIniciado = true;
+  }
+
   // Todo lo que necesita internet
   if (ahora - ultimoEnvio >= CADA_ENVIO_MS) {
     ultimoEnvio = ahora;
-    if (asegurarConexion()) enviarLectura();
+    if (asegurarConexion()) {
+      enviarLectura();
+      vaciarCola();      // sube lo que quedo pendiente mientras no habia internet
+    }
   }
   if (sesionLista && ahora - ultimaConfig >= CADA_CONFIG_MS) {
     ultimaConfig = ahora;
