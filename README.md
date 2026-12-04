@@ -43,7 +43,7 @@ La Realtime Database trabaja con persistencia en disco (`setPersistenceEnabled(t
 | Órdenes | Solo valores permitidos (solo alarma: activar, silenciar o probar). Los límites de alerta se validan en la app y en las reglas (temperatura 10 a 40 °C, humedad 20 a 80 %, gas 10 a 40) |
 | Eliminación | Desde la app se puede eliminar un dispositivo (con sus lecturas, historial y límites), borrar todos los datos dejando la cuenta, o eliminar la cuenta completa. La cuenta con contraseña se confirma con la contraseña y la cuenta de Google se confirma con Google |
 | Acceso con Google | Credential Manager y Firebase Authentication. Requiere activar Google en Authentication, agregar la huella SHA-1 de la app y volver a descargar `google-services.json` |
-| Dispositivo | El ESP32 inicia sesión con su propia cuenta de Firebase y se comunica por HTTPS. Las claves reales no están en el repositorio |
+| Dispositivo | El ESP32 inicia sesión con una cuenta de Firebase del mismo usuario (las reglas exigen el mismo identificador) y se comunica por HTTPS. Las claves reales no están en el repositorio |
 
 ## 5. Cómo ejecutar el proyecto
 

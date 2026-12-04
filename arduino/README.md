@@ -16,7 +16,7 @@ Código del nodo sensor que envía lecturas a Firebase Realtime Database y recib
 4. Dejar calentar el MQ-2 entre 5 y 10 minutos antes de leer gas.
 
 ## Reconexión y cola sin internet
-- Si se cae el Wi-Fi, el ESP32 reintenta conectar cada 5 segundos y renueva la sesión de Firebase cuando hace falta.
+- Si se cae el Wi-Fi, el ESP32 intenta reconectar en cada ciclo, durante un máximo de 20 segundos por intento, y renueva la sesión de Firebase cuando hace falta.
 - Cada minuto guarda un punto del historial (temperatura, humedad, gas y hora) en una cola en memoria RAM. Caben 180 puntos, 3 horas.
 - Al volver el internet, sube los puntos pendientes del más antiguo al más nuevo, con su hora original, 5 por ciclo.
 - Los LED y la alarma siguen funcionando sin internet.

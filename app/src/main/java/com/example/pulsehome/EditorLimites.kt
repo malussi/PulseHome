@@ -119,7 +119,7 @@ class EditorLimites(private val actividad: AppCompatActivity) {
             "humAvisoMin" to "Aviso si baja de", "humAvisoMax" to "Aviso si sube de",
             "humAlertaMin" to "Alerta si baja de", "humAlertaMax" to "Alerta si sube de"
         ))
-        agregarGrupo("Gas (% del límite de explosión)", listOf("gas" to "Alerta desde"))
+        agregarGrupo("Gas (% sobre el aire limpio)", listOf("gas" to "Alerta desde"))
         vista.addView(panelCampos)
 
         tvMensaje.apply {

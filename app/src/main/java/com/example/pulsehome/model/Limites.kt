@@ -34,7 +34,7 @@ enum class Estacion(val etiqueta: String) {
     }
 }
 
-// Umbral de gas en % del límite de explosión (LEL). Los detectores certificados alarman entre 10 y 25 %.
+// Umbral de gas en % sobre el aire limpio del lugar (no es una concentración calibrada). Los detectores certificados alarman entre 10 y 25 % del LEL.
 const val UMBRAL_GAS_MIN = 10
 const val UMBRAL_GAS_MAX = 40
 const val UMBRAL_GAS_RECOMENDADO_MAX = 25

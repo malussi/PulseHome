@@ -65,7 +65,7 @@ La app marca el dispositivo En línea solo si `connected` es `true`. Si el Ardui
 
 ### Historial: `users/{uid}/history/{id}/{clave}`
 
-Una entrada nueva por lectura (clave `push` de Firebase), con los mismos campos que `reading`. No se pueden modificar ni borrar.
+Una entrada nueva por lectura (clave `push` de Firebase), con los mismos campos que `reading`. Cada entrada no se puede modificar, pero la persona dueña puede borrar el historial completo.
 
 ## 3. Órdenes de la app al Arduino: `users/{uid}/commands/{id}/{clave}`
 
