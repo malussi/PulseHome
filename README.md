@@ -38,7 +38,7 @@ La Realtime Database trabaja con persistencia en disco (`setPersistenceEnabled(t
 | Control de acceso | Reglas de Firestore (`firestore.rules`) y de la Realtime Database (`firebase/database.rules.json`): cada usuario solo accede a su propio nodo `users/{uid}` y los datos se validan (rangos, tipos y campos permitidos) |
 | Fuerza bruta | Bloqueo de 30 segundos tras 5 intentos fallidos de login |
 | Información | El error de login es genérico y no revela si el correo existe |
-| Datos locales | `google-services.json` está en `.gitignore`. Al cerrar sesión se borran los datos locales |
+| Datos locales | `google-services.json` está en `.gitignore`. La base de datos conserva una copia en disco para funcionar sin conexión, y al cerrar sesión solo se borran las preferencias de la app |
 | Notificaciones | Solo si una variable sigue fuera de rango un tiempo seguido (se elige en Control de notificaciones). Desde 50 °C avisa de inmediato. También avisa si un dispositivo lleva un rato sin conexión |
 | Órdenes | Solo valores permitidos (solo alarma: activar, silenciar o probar). Los límites de alerta se validan en la app y en las reglas (temperatura 10 a 40 °C, humedad 20 a 80 %, gas 10 a 40) |
 | Eliminación | Desde la app se puede eliminar un dispositivo (con sus lecturas, historial y límites), borrar todos los datos dejando la cuenta, o eliminar la cuenta completa. La cuenta con contraseña se confirma con la contraseña y la cuenta de Google se confirma con Google |

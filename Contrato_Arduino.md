@@ -44,9 +44,11 @@ Al agregar el dispositivo con conexión, la app también deja creado el esquelet
 | Campo | Tipo | Regla |
 |---|---|---|
 | connected | booleano | Obligatorio. `false` o ausente = Sin conexión |
+| wifiRssiDbm | número | Opcional. Intensidad de la señal Wi-Fi en dBm |
+| gasSensorOk | booleano | Opcional. `false` cuando el MQ-2 no entrega señal |
 | reading.temperatureCelsius | número | Entre -40 y 125 |
 | reading.relativeHumidity | número | Entre 0 y 100 |
-| reading.gasPercent | número | Entre 0 y 100, como % del límite de explosión. Opcional (sin él la app muestra 0 %) |
+| reading.gasPercent | número | Entre 0 y 100, como % sobre el aire limpio del lugar. Opcional (sin él la app muestra 0 %) |
 | reading.measuredAtMillis | número | Hora en milisegundos desde 1970 (Unix epoch). Debe cambiar en cada lectura nueva |
 | reading.source | texto | Opcional, hasta 20 caracteres (`arduino`, `consola`) |
 | config.alarmActive | booleano | Estado real de la alarma del Arduino |
@@ -75,7 +77,7 @@ Una entrada nueva por lectura (clave `push` de Firebase), con los mismos campos 
 
 | type | value |
 |---|---|
-| alarm | `activate` o `silence` |
+| alarm | `activate`, `silence` o `test` (prueba de 3 segundos del buzzer) |
 
 El Arduino escucha esa ruta, ejecuta la orden, actualiza `devices/{id}/config` (la app espera hasta 8 segundos ese cambio como confirmación) y borra la orden que ya procesó.
 
